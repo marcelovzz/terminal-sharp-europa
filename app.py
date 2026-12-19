@@ -293,7 +293,7 @@ def main() -> None:
                 for idx_p, r_item in enumerate(partidos_lc):
                     with cols[idx_p % 2]:
                         render_match_card_eu(r_item)
-                        with st.expander(f"📐 Desglose Hándicap Asiático, 1X2, O/U, BTTS & Malla — {r_item['partido']}"):
+                        with st.expander(f"📐 Desglose Moneyline (ML 1X2), Hándicap Asiático, DC, O/U, BTTS & Malla — {r_item['partido']}"):
                             df_mkts = pd.DataFrame(r_item["mercados"])[
                                 [
                                     "mercado",
@@ -324,8 +324,8 @@ def main() -> None:
     with tab_rankings:
         st.markdown("### 📊 Rankings_Probabilidad (5 Grandes Ligas Mezcladas)")
         st.caption(
-            "Ordenada estrictamente de MAYOR a MENOR 'Prob_Modelo_%' combinando 1X2, "
-            "Doble Oportunidad (1X / X2), Total de Goles (O/U 2.5) y BTTS."
+            "Ordenada estrictamente de MAYOR a MENOR 'Prob_Modelo_%' combinando Moneyline ML (1X2), "
+            "Doble Oportunidad (1X / X2), Hándicap Asiático, Total de Goles (O/U 2.5) y BTTS."
         )
 
         df_rk = paquete["df_rankings"].copy()
@@ -334,7 +334,7 @@ def main() -> None:
         if solo_ev_pos:
             df_rk = df_rk[df_rk["EV_%"] > 0.0].copy()
 
-        fam_opciones = ["Todos", "1X2", "Doble Oportunidad", "O/U 2.5", "BTTS"]
+        fam_opciones = ["Todos", "ML (1X2)", "Doble Oportunidad", "Hándicap Asiático", "O/U 2.5", "BTTS"]
         fam_sel = st.segmented_control(
             "Filtrar Familia de Mercado",
             options=fam_opciones,

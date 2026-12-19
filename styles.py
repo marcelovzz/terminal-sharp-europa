@@ -273,6 +273,9 @@ def render_top5_picks_box_eu(top_5_picks: List[Dict[str, Any]]) -> None:
             f'    <div style="font-size:0.95rem; font-weight:800; color:#F8FAFC;">'
             f'      <span style="color:#00F5D4; font-family:\'JetBrains Mono\',monospace; margin-right:6px;">#{idx}</span>'
             f'      <img src="{_esc(pk["logo_url"])}" width="22" height="22" style="vertical-align:middle; margin-right:7px;">'
+            f'      <span style="display:inline-block; white-space:nowrap; background:#070B16; border:1px solid rgba(148,163,184,0.3); '
+            f'           color:#94A3B8; border-radius:5px; padding:1px 6px; font-family:\'JetBrains Mono\',monospace; font-size:0.72rem; margin-right:6px;">'
+            f'        {_esc(pk.get("familia", "ML (1X2)"))}</span>'
             f'      <span>{_esc(pk["seleccion"])}</span>'
             f'      <span style="white-space:nowrap; color:#38BDF8; font-family:\'JetBrains Mono\',monospace; font-size:0.84rem; margin-left:6px;">'
             f'        @ {pk["cuota_mercado"]:.2f}</span>'
@@ -333,13 +336,38 @@ def render_match_card_eu(r: Dict[str, Any]) -> None:
             )
     bajas_txt = "".join(bajas_pills) if bajas_pills else '<span style="color:#94A3B8;">Sin bajas titulares críticas reportadas por ESPN</span>'
 
-    m_1 = mm[f"{loc} (1)"]
-    m_x = mm["Empate (X)"]
-    m_2 = mm[f"{vis} (2)"]
+    m_1 = mm["ML_1"]
+    m_x = mm["ML_X"]
+    m_2 = mm["ML_2"]
     m_1x = mm[f"{loc} o Empate (1X)"]
     m_x2 = mm[f"{vis} o Empate (X2)"]
+    m_ah_h = mm[f"{loc} -0.5"]
+    m_ah_a = mm[f"{vis} +0.5"]
     m_ov = mm["Over 2.5 Goles"]
+    m_un = mm["Under 2.5 Goles"]
     m_bt = mm["BTTS - Sí"]
+    m_btn = mm["BTTS - No"]
+
+    def _ml_box(titulo: str, m_obj: Dict[str, Any]) -> str:
+        ev_v = float(m_obj["ev_pct"])
+        brd = "rgba(0,245,212,0.45)" if ev_v > 0.0 else "rgba(148,163,184,0.18)"
+        bg = "rgba(0,245,212,0.08)" if ev_v > 0.0 else "#070B16"
+        c_ev = "#00F5D4" if ev_v > 0.0 else "#94A3B8"
+        return (
+            f'<div style="background:{bg}; border:1px solid {brd}; border-radius:8px; padding:7px 9px;">'
+            f'  <div style="color:#CBD5E1; font-size:0.70rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{_esc(titulo)}</div>'
+            f'  <div style="margin-top:3px; color:#F8FAFC; font-weight:800; font-size:0.76rem; white-space:nowrap;">'
+            f'    {m_obj["prob_pct"]:.1f}% · <span style="color:#38BDF8;">@{m_obj["cuota_mercado"]:.2f}</span> · '
+            f'    <span style="color:{c_ev};">{ev_v:+.1f}% EV</span>'
+            f'  </div>'
+            f'</div>'
+        )
+
+    ml_row_html = (
+        _ml_box(f"ML LOCAL (1) · {loc}", m_1)
+        + _ml_box("ML EMPATE (X)", m_x)
+        + _ml_box(f"ML VISITA (2) · {vis}", m_2)
+    )
 
     mp_ev = float(mp["ev_pct"])
     mp_border = "#00F5D4" if mp_ev > 0 else "rgba(148,163,184,0.3)"
@@ -388,7 +416,7 @@ def render_match_card_eu(r: Dict[str, Any]) -> None:
 
   <div style="background:{mp_bg}; border:1px solid {mp_border}; border-radius:8px; padding:8px 12px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
     <span style="font-size:0.84rem; font-weight:800; color:#F8FAFC;">
-      🎯 SEÑAL PRINCIPAL: <span style="color:#00F5D4;">{_esc(mp["seleccion"])}</span>
+      🎯 PICK MODELO [{_esc(mp.get("familia", "ML (1X2)"))}]: <span style="color:#00F5D4;">{_esc(mp["seleccion"])}</span>
       <span style="white-space:nowrap; color:#38BDF8;">@ {mp["cuota_mercado"]:.2f}</span>
     </span>
     <span style="white-space:nowrap; font-family:'JetBrains Mono',monospace; font-size:0.80rem; font-weight:800; color:#00F5D4;">
@@ -396,22 +424,33 @@ def render_match_card_eu(r: Dict[str, Any]) -> None:
     </span>
   </div>
 
-  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:6px; font-family:'JetBrains Mono',monospace; font-size:0.74rem;">
+  <div style="font-family:'Orbitron',sans-serif; font-size:0.68rem; font-weight:800; color:#00F5D4; letter-spacing:0.06em; margin:4px 0 5px 2px;">
+    💰 MONEYLINE (ML 1X2)
+  </div>
+  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(155px, 1fr)); gap:6px; font-family:'JetBrains Mono',monospace; margin-bottom:8px;">
+    {ml_row_html}
+  </div>
+
+  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(145px, 1fr)); gap:6px; font-family:'JetBrains Mono',monospace; font-size:0.73rem;">
     <div style="background:#070B16; border:1px solid rgba(148,163,184,0.16); border-radius:7px; padding:6px 8px;">
-      <div style="color:#94A3B8;">1X2 MONEYLINE</div>
-      <div style="color:#F8FAFC; font-weight:700; white-space:nowrap;">1:{m_1["prob_pct"]:.0f}% X:{m_x["prob_pct"]:.0f}% 2:{m_2["prob_pct"]:.0f}%</div>
+      <div style="color:#94A3B8;">DOBLE OPORT. (1X / X2)</div>
+      <div style="color:#F8FAFC; font-weight:700; white-space:nowrap;">1X: {m_1x["prob_pct"]:.1f}% (@{m_1x["cuota_mercado"]:.2f})</div>
+      <div style="color:#CBD5E1; font-weight:600; white-space:nowrap;">X2: {m_x2["prob_pct"]:.1f}% (@{m_x2["cuota_mercado"]:.2f})</div>
     </div>
     <div style="background:#070B16; border:1px solid rgba(148,163,184,0.16); border-radius:7px; padding:6px 8px;">
-      <div style="color:#94A3B8;">DOBLE OPORT.</div>
-      <div style="color:#F8FAFC; font-weight:700; white-space:nowrap;">1X: {m_1x["prob_pct"]:.1f}% · X2: {m_x2["prob_pct"]:.1f}%</div>
+      <div style="color:#94A3B8;">HÁNDICAP ASIÁTICO</div>
+      <div style="color:#F8FAFC; font-weight:700; white-space:nowrap;">-0.5: {m_ah_h["prob_pct"]:.1f}% (@{m_ah_h["cuota_mercado"]:.2f})</div>
+      <div style="color:#CBD5E1; font-weight:600; white-space:nowrap;">+0.5: {m_ah_a["prob_pct"]:.1f}% (@{m_ah_a["cuota_mercado"]:.2f})</div>
     </div>
     <div style="background:#070B16; border:1px solid rgba(148,163,184,0.16); border-radius:7px; padding:6px 8px;">
-      <div style="color:#94A3B8;">OVER 2.5 GOLES</div>
-      <div style="color:#00F5D4; font-weight:700; white-space:nowrap;">{m_ov["prob_pct"]:.1f}% (@{m_ov["cuota_mercado"]:.2f} | {m_ov["ev_pct"]:+.1f}%)</div>
+      <div style="color:#94A3B8;">TOTAL GOLES (O/U 2.5)</div>
+      <div style="color:#00F5D4; font-weight:700; white-space:nowrap;">O2.5: {m_ov["prob_pct"]:.1f}% (@{m_ov["cuota_mercado"]:.2f} | {m_ov["ev_pct"]:+.1f}%)</div>
+      <div style="color:#CBD5E1; font-weight:600; white-space:nowrap;">U2.5: {m_un["prob_pct"]:.1f}% (@{m_un["cuota_mercado"]:.2f} | {m_un["ev_pct"]:+.1f}%)</div>
     </div>
     <div style="background:#070B16; border:1px solid rgba(148,163,184,0.16); border-radius:7px; padding:6px 8px;">
-      <div style="color:#94A3B8;">BTTS - SÍ</div>
-      <div style="color:#38BDF8; font-weight:700; white-space:nowrap;">{m_bt["prob_pct"]:.1f}% (@{m_bt["cuota_mercado"]:.2f} | {m_bt["ev_pct"]:+.1f}%)</div>
+      <div style="color:#94A3B8;">AMBOS ANOTAN (BTTS)</div>
+      <div style="color:#38BDF8; font-weight:700; white-space:nowrap;">Sí: {m_bt["prob_pct"]:.1f}% (@{m_bt["cuota_mercado"]:.2f} | {m_bt["ev_pct"]:+.1f}%)</div>
+      <div style="color:#CBD5E1; font-weight:600; white-space:nowrap;">No: {m_btn["prob_pct"]:.1f}% (@{m_btn["cuota_mercado"]:.2f} | {m_btn["ev_pct"]:+.1f}%)</div>
     </div>
   </div>
 </div>

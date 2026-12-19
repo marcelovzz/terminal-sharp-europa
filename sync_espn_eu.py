@@ -1757,9 +1757,9 @@ def recalibrar_ratings_post_jornada(
 
         # Selección principal pre-partido para auditoría
         if p_1 >= 0.56:
-            mkt_ev, pick_ev, prob_ev, hit_ev = "1X2", f"{loc} (1)", p_1 * 100.0, (g_loc > g_vis)
+            mkt_ev, pick_ev, prob_ev, hit_ev = "ML (1X2)", f"ML {loc} (1)", p_1 * 100.0, (g_loc > g_vis)
         elif p_2 >= 0.54:
-            mkt_ev, pick_ev, prob_ev, hit_ev = "1X2", f"{vis} (2)", p_2 * 100.0, (g_vis > g_loc)
+            mkt_ev, pick_ev, prob_ev, hit_ev = "ML (1X2)", f"ML {vis} (2)", p_2 * 100.0, (g_vis > g_loc)
         elif (p_1 + p_x) >= (p_2 + p_x):
             mkt_ev, pick_ev, prob_ev, hit_ev = "Doble Oportunidad", f"{loc} 1X", (p_1 + p_x) * 100.0, (g_loc >= g_vis)
         else:

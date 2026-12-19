@@ -153,6 +153,9 @@ def construir_html_reporte_europa(
             f'      <span style="color:#00f5d4; margin-right:6px;">#{idx}</span>'
             f'      <img src="{_esc(pk["logo_url"])}" alt="logo" width="20" height="20" '
             f'           style="width:20px; height:20px; vertical-align:middle; margin-right:6px; border:0;">'
+            f'      <span style="display:inline-block; white-space:nowrap; background:#0d1117; border:1px solid #30363d; '
+            f'           color:#94a3b8; border-radius:4px; padding:1px 6px; font-size:10px; font-weight:700; margin-right:5px;">'
+            f'        {_esc(pk.get("familia", "MERCADO"))}</span>'
             f'      <span>{_esc(pk["seleccion"])}</span>'
             f'      <span style="white-space:nowrap; color:#38bdf8; font-size:12px; font-weight:700; margin-left:4px;">'
             f'        @ {pk["cuota_mercado"]:.2f}</span>'
@@ -249,10 +252,10 @@ def construir_html_reporte_europa(
             desc_loc_col = "#fda4af" if r["fatiga_local"] else "#86efac"
             desc_vis_col = "#fda4af" if r["fatiga_visitante"] else "#86efac"
 
-            # Mercados clave con cuotas decimales y +EV
-            m_1 = mm[f"{loc} (1)"]
-            m_x = mm["Empate (X)"]
-            m_2 = mm[f"{vis} (2)"]
+            # Mercados clave con cuotas decimales y +EV (Moneyline ML 1X2 explícito + derivados)
+            m_1 = mm["ML_1"]
+            m_x = mm["ML_X"]
+            m_2 = mm["ML_2"]
             m_1x = mm[f"{loc} o Empate (1X)"]
             m_x2 = mm[f"{vis} o Empate (X2)"]
             m_ah_hm05 = mm[f"{loc} -0.5"]
@@ -264,15 +267,15 @@ def construir_html_reporte_europa(
             m_btts_s = mm["BTTS - Sí"]
             m_btts_n = mm["BTTS - No"]
 
-            def _fmt_celda_mkt(m_obj: Dict[str, Any], label_corto: str) -> str:
+            def _fmt_celda_mkt(m_obj: Dict[str, Any], label_corto: str, width_pct: str = "50%") -> str:
                 ev_v = float(m_obj["ev_pct"])
                 c_ev = "#00f5d4" if ev_v > 0.0 else "#94a3b8"
-                bg_c = "rgba(0,245,212,0.07)" if ev_v > 1.5 else "#0d1117"
-                brd_c = "rgba(0,245,212,0.35)" if ev_v > 1.5 else "#262c36"
+                bg_c = "rgba(0,245,212,0.08)" if ev_v > 0.0 else "#0d1117"
+                brd_c = "rgba(0,245,212,0.40)" if ev_v > 0.0 else "#262c36"
                 return (
-                    f'<td style="width:50%; background:{bg_c}; border:1px solid {brd_c}; '
+                    f'<td style="width:{width_pct}; background:{bg_c}; border:1px solid {brd_c}; '
                     f'border-radius:6px; padding:6px 8px; vertical-align:top;">'
-                    f'  <div style="font-size:11px; color:#cbd5e1; font-weight:700;">{_esc(label_corto)}</div>'
+                    f'  <div style="font-size:10.5px; color:#cbd5e1; font-weight:700;">{_esc(label_corto)}</div>'
                     f'  <div style="margin-top:2px; font-size:11.5px; font-weight:800; color:#f8fafc;">'
                     f'    <span style="white-space:nowrap;">{m_obj["prob_pct"]:.1f}%</span> · '
                     f'    <span style="white-space:nowrap; color:#38bdf8;">@{m_obj["cuota_mercado"]:.2f}</span> · '
@@ -336,21 +339,26 @@ def construir_html_reporte_europa(
                 f'    </div>'
                 f'    <div><b style="color:#94a3b8;">Bajas ESPN:</b> {html_bajas}</div>'
                 f'  </div>'
-                # Mejor Pick Destacado
+                # Mejor Pick Destacado (compitiendo ML 1X2, DC, AH, O/U 2.5 y BTTS en igualdad)
                 f'  <div style="{mp_style} border-radius:7px; padding:8px 11px; margin-bottom:9px; font-size:12px; font-weight:800;">'
-                f'    🎯 PICK MODELO: {_esc(mp["seleccion"])} '
+                f'    🎯 PICK MODELO [{_esc(mp.get("familia", "ML"))}]: {_esc(mp["seleccion"])} '
                 f'    <span style="white-space:nowrap;">@ {mp["cuota_mercado"]:.2f}</span> · '
                 f'    <span style="white-space:nowrap;">Prob: {mp["prob_pct"]:.1f}%</span> · '
                 f'    <span style="white-space:nowrap;">{mp_ev:+.1f}% EV</span>'
                 f'  </div>'
-                # Grid compacto de mercados: 1X2, Doble Oportunidad, Hándicap Asiático, O/U 2.5 y BTTS
-                f'  <div style="font-size:11px; color:#cbd5e1; margin-bottom:6px; background:#0d1117; '
-                f'       border:1px solid #262c36; border-radius:6px; padding:6px 9px;">'
-                f'    <b>1X2:</b> '
-                f'    <span style="white-space:nowrap;">1: {m_1["prob_pct"]:.1f}% (@{m_1["cuota_mercado"]:.2f} | {m_1["ev_pct"]:+.1f}%)</span> · '
-                f'    <span style="white-space:nowrap;">X: {m_x["prob_pct"]:.1f}% (@{m_x["cuota_mercado"]:.2f} | {m_x["ev_pct"]:+.1f}%)</span> · '
-                f'    <span style="white-space:nowrap;">2: {m_2["prob_pct"]:.1f}% (@{m_2["cuota_mercado"]:.2f} | {m_2["ev_pct"]:+.1f}%)</span>'
+                # Bloque Dedicado: MONEYLINE (ML 1X2) — 3 columnas con Prob %, Cuota Decimal y +EV %
+                f'  <div style="font-size:10.5px; font-weight:800; color:#00f5d4; letter-spacing:0.5px; '
+                f'       text-transform:uppercase; margin:4px 0 2px 4px;">'
+                f'    💰 MONEYLINE (ML 1X2)'
                 f'  </div>'
+                f'  <table style="width:100%; border-collapse:separate; border-spacing:5px; margin-bottom:4px;">'
+                f'    <tr>'
+                f'      {_fmt_celda_mkt(m_1, f"ML Local (1) · {loc}", "33.33%")}'
+                f'      {_fmt_celda_mkt(m_x, "ML Empate (X)", "33.33%")}'
+                f'      {_fmt_celda_mkt(m_2, f"ML Visitante (2) · {vis}", "33.33%")}'
+                f'    </tr>'
+                f'  </table>'
+                # Grid de Doble Oportunidad, Hándicap Asiático, O/U 2.5 y BTTS
                 f'  <table style="width:100%; border-collapse:separate; border-spacing:5px;">'
                 f'    <tr>'
                 f'      {_fmt_celda_mkt(m_1x, f"Doble Oportunidad 1X ({loc})")}'
@@ -492,11 +500,19 @@ def generar_pdf_weasyprint_europa(
         lineas_resumen.append("-" * 82)
         for r in paquete_sim.get("resultados", []):
             mp = r["mejor_pick"]
+            mm = r["mercados_map"]
+            ml1, mlx, ml2 = mm["ML_1"], mm["ML_X"], mm["ML_2"]
             lineas_resumen.append(
                 f"[{r['liga']}] {r['fecha_cst']} | {r['partido']} | Proy: {r['marcador_proyectado']}"
             )
             lineas_resumen.append(
-                f"   Pick: {mp['seleccion']} @ {mp['cuota_mercado']:.2f} (Prob {mp['prob_pct']:.1f}% | EV {mp['ev_pct']:+.1f}%) | {r['edge_badges_str']}"
+                f"   ML (1X2): 1={ml1['prob_pct']:.1f}% (@{ml1['cuota_mercado']:.2f}, {ml1['ev_pct']:+.1f}% EV) | "
+                f"X={mlx['prob_pct']:.1f}% (@{mlx['cuota_mercado']:.2f}, {mlx['ev_pct']:+.1f}% EV) | "
+                f"2={ml2['prob_pct']:.1f}% (@{ml2['cuota_mercado']:.2f}, {ml2['ev_pct']:+.1f}% EV)"
+            )
+            lineas_resumen.append(
+                f"   Pick [{mp.get('familia', 'ML')}]: {mp['seleccion']} @ {mp['cuota_mercado']:.2f} "
+                f"(Prob {mp['prob_pct']:.1f}% | EV {mp['ev_pct']:+.1f}%) | {r['edge_badges_str']}"
             )
 
         try:

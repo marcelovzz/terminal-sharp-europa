@@ -223,42 +223,44 @@ def _generar_cuotas_mercado_referencia(
     p_a_win2_pub = sum(malla_publica[i][j] for i in range(n_g) for j in range(n_g) if (j - i) >= 2)
     p_a_push1_pub = sum(malla_publica[i][j] for i in range(n_g) for j in range(n_g) if (j - i) == 1)
 
-    def _precio_con_vig(prob_raw: float, vig: float = 1.036) -> float:
+    def _precio_con_vig(prob_raw: float, vig: float = 1.038) -> float:
         p_adj = max(0.02, min(0.96, prob_raw * vig))
         return round(max(1.04, 1.0 / p_adj), 2)
 
-    c_1 = float(odds_espn.get("odds_1") or _precio_con_vig(p1_pub, 1.042))
-    c_x = float(odds_espn.get("odds_X") or _precio_con_vig(px_pub, 1.042))
-    c_2 = float(odds_espn.get("odds_2") or _precio_con_vig(p2_pub, 1.042))
+    c_1 = float(odds_espn.get("odds_1") or _precio_con_vig(p1_pub, 1.038))
+    c_x = float(odds_espn.get("odds_X") or _precio_con_vig(px_pub, 1.038))
+    c_2 = float(odds_espn.get("odds_2") or _precio_con_vig(p2_pub, 1.038))
 
-    # Si ESPN publicó 1X2 real, anclamos las probabilidades implícitas del mercado a esas cuotas
+    # Si ESPN publicó 1X2 real, usamos su mismo overround implícito en derivados (DC / AH)
+    # para que ningún mercado sintético tenga vig artificialmente menor que el Moneyline real.
     inv_sum = (1.0 / c_1) + (1.0 / c_x) + (1.0 / c_2)
+    vig_mercado_real = max(1.038, min(1.065, inv_sum))
     imp_1 = (1.0 / c_1) / inv_sum
     imp_x = (1.0 / c_x) / inv_sum
     imp_2 = (1.0 / c_2) / inv_sum
 
-    c_1x = _precio_con_vig(imp_1 + imp_x, 1.040)
-    c_x2 = _precio_con_vig(imp_2 + imp_x, 1.040)
+    c_1x = _precio_con_vig(imp_1 + imp_x, vig_mercado_real)
+    c_x2 = _precio_con_vig(imp_2 + imp_x, vig_mercado_real)
 
-    # AH -0.5 equivale a victoria directa pero con menor vig asiático (~2.6% vs 4.2% 1X2)
-    c_ah_h_m05 = _precio_con_vig(imp_1, 1.026)
-    c_ah_a_m05 = _precio_con_vig(imp_2, 1.026)
-    c_ah_h_p05 = _precio_con_vig(imp_1 + imp_x, 1.026)
-    c_ah_a_p05 = _precio_con_vig(imp_2 + imp_x, 1.026)
+    # AH -0.5 y +0.5 jamás superan artificialmente la cuota real de ML (1X2) ni de 1X/X2
+    c_ah_h_m05 = min(c_1, _precio_con_vig(imp_1, vig_mercado_real))
+    c_ah_a_m05 = min(c_2, _precio_con_vig(imp_2, vig_mercado_real))
+    c_ah_h_p05 = min(c_1x, _precio_con_vig(imp_1 + imp_x, vig_mercado_real))
+    c_ah_a_p05 = min(c_x2, _precio_con_vig(imp_2 + imp_x, vig_mercado_real))
 
-    # AH -1.0 y +1.0 (cuota condicionada a resolución sin push)
+    # AH -1.0 y +1.0 (cuota condicionada a resolución sin push con el mismo vig de mercado)
     eff_h_m10 = p_h_win2_pub / max(0.08, 1.0 - p_h_push1_pub)
     eff_a_p10 = 1.0 - eff_h_m10
     eff_a_m10 = p_a_win2_pub / max(0.08, 1.0 - p_a_push1_pub)
     eff_h_p10 = 1.0 - eff_a_m10
 
-    c_ah_h_m10 = _precio_con_vig(eff_h_m10, 1.028)
-    c_ah_a_p10 = _precio_con_vig(eff_a_p10, 1.028)
-    c_ah_a_m10 = _precio_con_vig(eff_a_m10, 1.028)
-    c_ah_h_p10 = _precio_con_vig(eff_h_p10, 1.028)
+    c_ah_h_m10 = _precio_con_vig(eff_h_m10, vig_mercado_real)
+    c_ah_a_p10 = _precio_con_vig(eff_a_p10, vig_mercado_real)
+    c_ah_a_m10 = _precio_con_vig(eff_a_m10, vig_mercado_real)
+    c_ah_h_p10 = _precio_con_vig(eff_h_p10, vig_mercado_real)
 
-    c_ov25 = float(odds_espn.get("odds_over25") or _precio_con_vig(p_ov25_pub, 1.036))
-    c_un25 = float(odds_espn.get("odds_under25") or _precio_con_vig(p_un25_pub, 1.036))
+    c_ov25 = float(odds_espn.get("odds_over25") or _precio_con_vig(p_ov25_pub, 1.038))
+    c_un25 = float(odds_espn.get("odds_under25") or _precio_con_vig(p_un25_pub, 1.038))
     c_btts_si = _precio_con_vig(p_btts_si_pub, 1.038)
     c_btts_no = _precio_con_vig(p_btts_no_pub, 1.038)
 
@@ -486,11 +488,12 @@ def simular_partido_eu(
     cuotas = _generar_cuotas_mercado_referencia(lam_home_base, lam_away_base, odds_espn)
 
     mercados_detalle: List[Dict[str, Any]] = [
-        # 1X2 (Moneyline)
+        # Moneyline — ML (1X2)
         {
-            "familia": "1X2",
-            "mercado": "1X2 (Moneyline)",
-            "seleccion": f"{local} (1)",
+            "familia": "ML (1X2)",
+            "mercado": "Moneyline (ML 1X2)",
+            "codigo_ml": "ML_1",
+            "seleccion": f"ML {local} (1)",
             "equipo_ref": local,
             "prob_pct": round(p_1 * 100.0, 1),
             "push_pct": 0.0,
@@ -499,9 +502,10 @@ def simular_partido_eu(
             "ev_pct": _ev_estandar_pct(p_1, cuotas["1"]),
         },
         {
-            "familia": "1X2",
-            "mercado": "1X2 (Moneyline)",
-            "seleccion": "Empate (X)",
+            "familia": "ML (1X2)",
+            "mercado": "Moneyline (ML 1X2)",
+            "codigo_ml": "ML_X",
+            "seleccion": "ML Empate (X)",
             "equipo_ref": local,
             "prob_pct": round(p_x * 100.0, 1),
             "push_pct": 0.0,
@@ -510,9 +514,10 @@ def simular_partido_eu(
             "ev_pct": _ev_estandar_pct(p_x, cuotas["X"]),
         },
         {
-            "familia": "1X2",
-            "mercado": "1X2 (Moneyline)",
-            "seleccion": f"{visit} (2)",
+            "familia": "ML (1X2)",
+            "mercado": "Moneyline (ML 1X2)",
+            "codigo_ml": "ML_2",
+            "seleccion": f"ML {visit} (2)",
             "equipo_ref": visit,
             "prob_pct": round(p_2 * 100.0, 1),
             "push_pct": 0.0,
@@ -681,6 +686,13 @@ def simular_partido_eu(
     ]
 
     mkt_by_sel = {m["seleccion"]: m for m in mercados_detalle}
+    # Alias directos para acceso seguro a ML Local (1), ML Empate (X) y ML Visitante (2)
+    mkt_by_sel["ML_1"] = mercados_detalle[0]
+    mkt_by_sel["ML_X"] = mercados_detalle[1]
+    mkt_by_sel["ML_2"] = mercados_detalle[2]
+    mkt_by_sel[f"{local} (1)"] = mercados_detalle[0]
+    mkt_by_sel["Empate (X)"] = mercados_detalle[1]
+    mkt_by_sel[f"{visit} (2)"] = mercados_detalle[2]
 
     # 6) EDGE BADGES AUTOMÁTICOS
     edge_badges: List[str] = []
@@ -706,7 +718,7 @@ def simular_partido_eu(
     if fatiga_loc or fatiga_vis:
         edge_badges.append("🪫 FATIGA ENTRE SEMANA")
 
-    # Seleccionar PICK MODELO exigiendo cuota >= 1.45 y probabilidad >= 45%
+    # Seleccionar PICK MODELO en igualdad de condiciones por mejor +EV real (cuota >= 1.45 y prob >= 45%)
     elegibles_modelo = [
         m for m in mercados_detalle
         if float(m["cuota_mercado"]) >= 1.45 and float(m["prob_pct"]) >= 45.0
@@ -715,13 +727,24 @@ def simular_partido_eu(
     if candidatos_ev_pos:
         mejor_pick = max(
             candidatos_ev_pos,
-            key=lambda m: (m["ev_pct"] * 0.65) + (m["prob_pct"] * 0.12),
+            key=lambda m: (
+                float(m["ev_pct"]),
+                1 if m["familia"] == "ML (1X2)" else 0,
+                float(m["prob_pct"]),
+            ),
         )
     elif elegibles_modelo:
-        mejor_pick = max(elegibles_modelo, key=lambda m: (m["ev_pct"], m["prob_pct"]))
+        mejor_pick = max(
+            elegibles_modelo,
+            key=lambda m: (
+                float(m["ev_pct"]),
+                1 if m["familia"] == "ML (1X2)" else 0,
+                float(m["prob_pct"]),
+            ),
+        )
     else:
         pool_cuota = [m for m in mercados_detalle if float(m["cuota_mercado"]) >= 1.45] or mercados_detalle
-        mejor_pick = max(pool_cuota, key=lambda m: (m["prob_pct"], m["ev_pct"]))
+        mejor_pick = max(pool_cuota, key=lambda m: (float(m["ev_pct"]), float(m["prob_pct"])))
 
     # Sub-matriz 6x6 (0..5 goles) para heatmap interactivo en Streamlit
     matriz_6x6 = [
@@ -778,6 +801,18 @@ def simular_partido_eu(
         "prob_1": round(p_1 * 100.0, 1),
         "prob_X": round(p_x * 100.0, 1),
         "prob_2": round(p_2 * 100.0, 1),
+        "prob_ml_1": mercados_detalle[0]["prob_pct"],
+        "cuota_ml_1": mercados_detalle[0]["cuota_mercado"],
+        "cuota_justa_ml_1": mercados_detalle[0]["cuota_justa"],
+        "ev_ml_1": mercados_detalle[0]["ev_pct"],
+        "prob_ml_X": mercados_detalle[1]["prob_pct"],
+        "cuota_ml_X": mercados_detalle[1]["cuota_mercado"],
+        "cuota_justa_ml_X": mercados_detalle[1]["cuota_justa"],
+        "ev_ml_X": mercados_detalle[1]["ev_pct"],
+        "prob_ml_2": mercados_detalle[2]["prob_pct"],
+        "cuota_ml_2": mercados_detalle[2]["cuota_mercado"],
+        "cuota_justa_ml_2": mercados_detalle[2]["cuota_justa"],
+        "ev_ml_2": mercados_detalle[2]["ev_pct"],
         "prob_1X": round(p_1x * 100.0, 1),
         "prob_X2": round(p_x2 * 100.0, 1),
         "prob_over25": round(p_over25 * 100.0, 1),
@@ -853,11 +888,11 @@ def seleccionar_top_5_picks_europa(resultados: List[Dict[str, Any]]) -> List[Dic
             prob = float(m["prob_pct"])
             cuota_mkt = float(m["cuota_mercado"])
             ev = float(m["ev_pct"])
-            # Filtro estricto institucional: cuota >= 1.45 y probabilidad >= 45%
+            # Filtro institucional: cuota >= 1.45 y probabilidad >= 45%, compitiendo en igualdad por +EV real
             if prob < 45.0 or cuota_mkt < 1.45:
                 continue
-            bonus_badge = 2.5 if res["edge_badges"] else 0.0
-            score_sharp = (ev * 0.70) + ((prob - 45.0) * 0.38) + bonus_badge
+            es_ml = 1 if m["familia"] == "ML (1X2)" else 0
+            score_sharp = ev + (0.05 * es_ml)
             eq_ref = m.get("equipo_ref") or res["local"]
             logo_ref = res["logo_local"] if eq_ref == res["local"] else res["logo_visitante"]
             candidatos.append(
@@ -879,13 +914,14 @@ def seleccionar_top_5_picks_europa(resultados: List[Dict[str, Any]]) -> List[Dic
                     "edge_badges": res["edge_badges"],
                     "edge_badges_str": res["edge_badges_str"],
                     "es_ev_pos": ev > 0.0,
+                    "es_ml": es_ml,
                     "score_sharp": round(score_sharp, 3),
                 }
             )
 
     positivos = [c for c in candidatos if c["es_ev_pos"]]
     pool = positivos if len(positivos) >= 5 else candidatos
-    pool.sort(key=lambda x: (x["score_sharp"], x["ev_pct"], x["prob_pct"]), reverse=True)
+    pool.sort(key=lambda x: (x["ev_pct"], x.get("es_ml", 0), x["prob_pct"]), reverse=True)
 
     top_5: List[Dict[str, Any]] = []
     partidos_usados = set()
@@ -909,10 +945,16 @@ def seleccionar_top_5_picks_europa(resultados: List[Dict[str, Any]]) -> List[Dic
 def construir_rankings_probabilidad_df(resultados: List[Dict[str, Any]]) -> pd.DataFrame:
     """
     Construye la tabla maestra 'Rankings_Probabilidad' mezclando las 5 grandes ligas
-    y los mercados 1X2, Doble Oportunidad, O/U 2.5 y BTTS, ordenada estrictamente
-    de MAYOR a MENOR 'Prob_Modelo_%'.
+    y TODOS los mercados: ML (1X2), Doble Oportunidad, Hándicap Asiático, O/U 2.5 y BTTS,
+    ordenada estrictamente de MAYOR a MENOR 'Prob_Modelo_%'.
     """
-    familias_incluidas = {"1X2", "Doble Oportunidad", "O/U 2.5", "BTTS"}
+    familias_incluidas = {
+        "ML (1X2)",
+        "Doble Oportunidad",
+        "Hándicap Asiático",
+        "O/U 2.5",
+        "BTTS",
+    }
     filas: List[Dict[str, Any]] = []
 
     for res in resultados:
@@ -953,13 +995,50 @@ def construir_rankings_probabilidad_df(resultados: List[Dict[str, Any]]) -> pd.D
 
 
 def construir_proyecciones_partidos_df(resultados: List[Dict[str, Any]]) -> pd.DataFrame:
-    """Construye la pestaña 'Proyecciones_Partidos' con desglose completo por encuentro."""
+    """
+    Construye la pestaña 'Proyecciones_Partidos' incluyendo explícitamente Probabilidad,
+    Cuota Decimal y +EV de ML (1X2) [ML Local (1), ML Empate (X), ML Visitante (2)],
+    junto con Doble Oportunidad, Hándicap Asiático, O/U 2.5 y BTTS.
+    """
+    columnas_partidos = [
+        "Liga", "Fecha_CST", "Local", "Visitante", "Marcador_Proy",
+        "xG_Local", "xG_Visitante", "xG_Total",
+        "ML_Local_1_Prob_%", "ML_Local_1_Cuota", "ML_Local_1_EV_%",
+        "ML_Empate_X_Prob_%", "ML_Empate_X_Cuota", "ML_Empate_X_EV_%",
+        "ML_Visita_2_Prob_%", "ML_Visita_2_Cuota", "ML_Visita_2_EV_%",
+        "DC_1X_Prob_%", "DC_1X_Cuota", "DC_1X_EV_%",
+        "DC_X2_Prob_%", "DC_X2_Cuota", "DC_X2_EV_%",
+        "AH_Local_-0.5_Prob_%", "AH_Local_-0.5_Cuota", "AH_Local_-0.5_EV_%",
+        "AH_Local_-1.0_Prob_%", "AH_Local_-1.0_Cuota", "AH_Local_-1.0_EV_%",
+        "AH_Visita_+0.5_Prob_%", "AH_Visita_+0.5_Cuota", "AH_Visita_+0.5_EV_%",
+        "AH_Visita_+1.0_Prob_%", "AH_Visita_+1.0_Cuota", "AH_Visita_+1.0_EV_%",
+        "Over25_Prob_%", "Over25_Cuota", "Over25_EV_%",
+        "Under25_Prob_%", "Under25_Cuota", "Under25_EV_%",
+        "BTTS_Si_Prob_%", "BTTS_Si_Cuota", "BTTS_Si_EV_%",
+        "BTTS_No_Prob_%", "BTTS_No_Cuota", "BTTS_No_EV_%",
+        "Mercado_Pick_Modelo", "Mejor_Pick", "Prob_Pick_%", "Cuota_Pick", "EV_Pick_%", "Edge_Badges",
+    ]
     filas: List[Dict[str, Any]] = []
     for r in resultados:
         mm = r["mercados_map"]
         loc = r["local"]
         vis = r["visitante"]
         mp = r["mejor_pick"]
+
+        ml_1 = mm["ML_1"]
+        ml_x = mm["ML_X"]
+        ml_2 = mm["ML_2"]
+        dc_1x = mm[f"{loc} o Empate (1X)"]
+        dc_x2 = mm[f"{vis} o Empate (X2)"]
+        ah_hm05 = mm[f"{loc} -0.5"]
+        ah_hm10 = mm[f"{loc} -1.0"]
+        ah_ap05 = mm[f"{vis} +0.5"]
+        ah_ap10 = mm[f"{vis} +1.0"]
+        ov25 = mm["Over 2.5 Goles"]
+        un25 = mm["Under 2.5 Goles"]
+        btts_s = mm["BTTS - Sí"]
+        btts_n = mm["BTTS - No"]
+
         filas.append(
             {
                 "Liga": r["liga"],
@@ -970,42 +1049,56 @@ def construir_proyecciones_partidos_df(resultados: List[Dict[str, Any]]) -> pd.D
                 "xG_Local": r["xg_home_sim"],
                 "xG_Visitante": r["xg_away_sim"],
                 "xG_Total": r["xg_total_sim"],
-                "Prob_1_%": r["prob_1"],
-                "Prob_X_%": r["prob_X"],
-                "Prob_2_%": r["prob_2"],
-                "Prob_1X_%": r["prob_1X"],
-                "Prob_X2_%": r["prob_X2"],
-                "AH_Local_-0.5_%": mm[f"{loc} -0.5"]["prob_pct"],
-                "AH_Local_-1.0_%": mm[f"{loc} -1.0"]["prob_pct"],
-                "AH_Visita_+0.5_%": mm[f"{vis} +0.5"]["prob_pct"],
-                "AH_Visita_+1.0_%": mm[f"{vis} +1.0"]["prob_pct"],
-                "Prob_Over25_%": r["prob_over25"],
-                "Prob_Under25_%": r["prob_under25"],
-                "Prob_BTTS_Si_%": r["prob_btts_si"],
-                "Cuota_1": r["cuotas"]["1"],
-                "Cuota_X": r["cuotas"]["X"],
-                "Cuota_2": r["cuotas"]["2"],
-                "Cuota_Over25": r["cuotas"]["OVER_2.5"],
-                "Cuota_BTTS_Si": r["cuotas"]["BTTS_SI"],
+                "ML_Local_1_Prob_%": ml_1["prob_pct"],
+                "ML_Local_1_Cuota": ml_1["cuota_mercado"],
+                "ML_Local_1_EV_%": ml_1["ev_pct"],
+                "ML_Empate_X_Prob_%": ml_x["prob_pct"],
+                "ML_Empate_X_Cuota": ml_x["cuota_mercado"],
+                "ML_Empate_X_EV_%": ml_x["ev_pct"],
+                "ML_Visita_2_Prob_%": ml_2["prob_pct"],
+                "ML_Visita_2_Cuota": ml_2["cuota_mercado"],
+                "ML_Visita_2_EV_%": ml_2["ev_pct"],
+                "DC_1X_Prob_%": dc_1x["prob_pct"],
+                "DC_1X_Cuota": dc_1x["cuota_mercado"],
+                "DC_1X_EV_%": dc_1x["ev_pct"],
+                "DC_X2_Prob_%": dc_x2["prob_pct"],
+                "DC_X2_Cuota": dc_x2["cuota_mercado"],
+                "DC_X2_EV_%": dc_x2["ev_pct"],
+                "AH_Local_-0.5_Prob_%": ah_hm05["prob_pct"],
+                "AH_Local_-0.5_Cuota": ah_hm05["cuota_mercado"],
+                "AH_Local_-0.5_EV_%": ah_hm05["ev_pct"],
+                "AH_Local_-1.0_Prob_%": ah_hm10["prob_pct"],
+                "AH_Local_-1.0_Cuota": ah_hm10["cuota_mercado"],
+                "AH_Local_-1.0_EV_%": ah_hm10["ev_pct"],
+                "AH_Visita_+0.5_Prob_%": ah_ap05["prob_pct"],
+                "AH_Visita_+0.5_Cuota": ah_ap05["cuota_mercado"],
+                "AH_Visita_+0.5_EV_%": ah_ap05["ev_pct"],
+                "AH_Visita_+1.0_Prob_%": ah_ap10["prob_pct"],
+                "AH_Visita_+1.0_Cuota": ah_ap10["cuota_mercado"],
+                "AH_Visita_+1.0_EV_%": ah_ap10["ev_pct"],
+                "Over25_Prob_%": ov25["prob_pct"],
+                "Over25_Cuota": ov25["cuota_mercado"],
+                "Over25_EV_%": ov25["ev_pct"],
+                "Under25_Prob_%": un25["prob_pct"],
+                "Under25_Cuota": un25["cuota_mercado"],
+                "Under25_EV_%": un25["ev_pct"],
+                "BTTS_Si_Prob_%": btts_s["prob_pct"],
+                "BTTS_Si_Cuota": btts_s["cuota_mercado"],
+                "BTTS_Si_EV_%": btts_s["ev_pct"],
+                "BTTS_No_Prob_%": btts_n["prob_pct"],
+                "BTTS_No_Cuota": btts_n["cuota_mercado"],
+                "BTTS_No_EV_%": btts_n["ev_pct"],
+                "Mercado_Pick_Modelo": mp["familia"],
                 "Mejor_Pick": f"{mp['seleccion']} @ {mp['cuota_mercado']:.2f}",
                 "Prob_Pick_%": mp["prob_pct"],
+                "Cuota_Pick": mp["cuota_mercado"],
                 "EV_Pick_%": mp["ev_pct"],
                 "Edge_Badges": r["edge_badges_str"] or "—",
             }
         )
     if not filas:
-        return pd.DataFrame(
-            columns=[
-                "Liga", "Fecha_CST", "Local", "Visitante", "Marcador_Proy",
-                "xG_Local", "xG_Visitante", "xG_Total", "Prob_1_%", "Prob_X_%",
-                "Prob_2_%", "Prob_1X_%", "Prob_X2_%", "AH_Local_-0.5_%",
-                "AH_Local_-1.0_%", "AH_Visita_+0.5_%", "AH_Visita_+1.0_%",
-                "Prob_Over25_%", "Prob_Under25_%", "Prob_BTTS_Si_%", "Cuota_1",
-                "Cuota_X", "Cuota_2", "Cuota_Over25", "Cuota_BTTS_Si",
-                "Mejor_Pick", "Prob_Pick_%", "EV_Pick_%", "Edge_Badges",
-            ]
-        )
-    return pd.DataFrame(filas)
+        return pd.DataFrame(columns=columnas_partidos)
+    return pd.DataFrame(filas, columns=columnas_partidos)
 
 
 def construir_bajas_y_descanso_df(resultados: List[Dict[str, Any]]) -> pd.DataFrame:
