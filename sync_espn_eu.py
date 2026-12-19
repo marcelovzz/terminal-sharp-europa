@@ -39,11 +39,18 @@ import unicodedata
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Set, Tuple
 
+try:
+    from zoneinfo import ZoneInfo
+
+    TZ_MONTERREY = ZoneInfo("America/Monterrey")
+except Exception:
+    TZ_MONTERREY = timezone(timedelta(hours=-6))
+
+# Alias compatible con America/Monterrey (UTC-6 permanente)
+TZ_CST = TZ_MONTERREY
+
 import pandas as pd
 import requests
-
-# Zona horaria CST (UTC-6, Monterrey / CDMX)
-TZ_CST = timezone(timedelta(hours=-6))
 
 STATS_CSV_PATH = "eu_stats_completo.csv"
 AUDIT_LOG_CSV_PATH = "eu_audit_log.csv"
@@ -750,14 +757,27 @@ def _parse_iso_utc(iso_str: str) -> Optional[datetime]:
 
 
 def formatear_fecha_cst(dt_utc: Optional[datetime]) -> Tuple[int, str]:
-    """Convierte un datetime UTC a etiqueta legible CST ('SÁB 19/12 · 09:00 CST') y sort key."""
+    """Convierte un datetime UTC ('event[\"date\"]') a 'America/Monterrey' (UTC-6) legible."""
     if dt_utc is None:
         return 99999999, "POR DEFINIR CST"
-    dt_cst = dt_utc.astimezone(TZ_CST)
+    dt_mty = dt_utc.astimezone(TZ_MONTERREY)
     dias_es = ["LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB", "DOM"]
-    dia_lbl = dias_es[dt_cst.weekday()]
-    sort_key = int(dt_cst.strftime("%Y%m%d%H%M"))
-    return sort_key, f"{dia_lbl} {dt_cst.strftime('%d/%m · %H:%M')} CST"
+    dia_lbl = dias_es[dt_mty.weekday()]
+    sort_key = int(dt_mty.strftime("%Y%m%d%H%M"))
+    return sort_key, f"{dia_lbl} {dt_mty.strftime('%d/%m · %H:%M')} CST"
+
+
+def _extraer_url_logo_team_obj(team_obj: Dict[str, Any]) -> Optional[str]:
+    """Extrae el escudo oficial de ESPN desde `team['logo']` (scoreboard) o `team['logos']` (standings)."""
+    direct_logo = team_obj.get("logo")
+    if direct_logo and str(direct_logo).startswith("http"):
+        return str(direct_logo).strip()
+    logos = team_obj.get("logos", []) or []
+    if logos and isinstance(logos[0], dict):
+        href = logos[0].get("href")
+        if href and str(href).startswith("http"):
+            return str(href).strip()
+    return None
 
 
 def _http_get_json(url: str, params: Optional[Dict[str, Any]] = None, timeout: float = 8.0) -> Optional[Dict[str, Any]]:
@@ -769,6 +789,28 @@ def _http_get_json(url: str, params: Optional[Dict[str, Any]] = None, timeout: f
     except Exception:
         return None
     return None
+
+
+def _http_get_scoreboard_fecha(comp_code: str, fecha_ymd: str, timeout: float = 8.0) -> Tuple[List[Dict[str, Any]], str, int]:
+    """
+    Consulta explícitamente `.../scoreboard?dates=YYYYMMDD` para una fecha en
+    'America/Monterrey' (UTC-6), devolviendo `(events, url_consultada, status_code)`.
+    Nota: ESPN Soccer rechaza rangos con guion en algunos entornos (HTTP 400),
+    mientras que `?dates=YYYYMMDD` responde HTTP 200 con la cartelera exacta.
+    """
+    url_full = f"{ESPN_SCOREBOARD_TPL.format(league=comp_code)}?dates={fecha_ymd}"
+    try:
+        resp = requests.get(url_full, headers=HTTP_HEADERS, timeout=timeout)
+        status = int(resp.status_code)
+        if status == 200:
+            payload = resp.json()
+            eventos = payload.get("events", []) or []
+            return eventos, url_full, status
+        print(f"[ERROR ESPN] {comp_code} devolvió HTTP {status} al consultar {url_full}")
+        return [], url_full, status
+    except Exception as exc:
+        print(f"[ERROR ESPN] Excepción de red en {url_full}: {exc}")
+        return [], url_full, 0
 
 
 # ==============================================================================
@@ -992,51 +1034,77 @@ def sincronizar_ratings_5_ligas(
 # ==============================================================================
 # 2. RASTREO DE PARTIDOS RECIENTES, CHAMPIONS / EUROPA LEAGUE Y DÍAS DE DESCANSO
 # ==============================================================================
-def _consultar_eventos_rango(
+def _consultar_eventos_por_fechas_mty(
     comp_code: str,
-    fecha_ini: datetime,
-    fecha_fin: datetime,
-) -> List[Dict[str, Any]]:
-    """Consulta el endpoint scoreboard de ESPN en un rango `YYYYMMDD-YYYYMMDD`."""
-    rango_str = f"{fecha_ini.strftime('%Y%m%d')}-{fecha_fin.strftime('%Y%m%d')}"
-    url = ESPN_SCOREBOARD_TPL.format(league=comp_code)
-    data = _http_get_json(url, params={"dates": rango_str, "limit": 100}, timeout=8.0)
-    if not data:
-        return []
-    return data.get("events", []) or []
+    fechas_ymd: List[str],
+) -> Tuple[List[Dict[str, Any]], List[Tuple[str, int]]]:
+    """
+    Consulta el endpoint `scoreboard` de ESPN iterando explícitamente cada fecha
+    `?dates=YYYYMMDD` calculada en zona horaria 'America/Monterrey' (UTC-6),
+    deduplicando eventos por `id` y registrando `(url, status_code)` de cada llamada.
+    """
+    eventos_unicos: List[Dict[str, Any]] = []
+    vistos: Set[str] = set()
+    trazas_http: List[Tuple[str, int]] = []
+
+    for ymd in fechas_ymd:
+        evs, url_c, st_code = _http_get_scoreboard_fecha(comp_code, ymd, timeout=8.0)
+        trazas_http.append((url_c, st_code))
+        for ev in evs:
+            ev_id = str(ev.get("id", "")).strip()
+            if ev_id and ev_id not in vistos:
+                vistos.add(ev_id)
+                eventos_unicos.append(ev)
+
+    return eventos_unicos, trazas_http
 
 
 def obtener_historial_reciente_y_fatiga(
     now_utc: Optional[datetime] = None,
 ) -> Tuple[Dict[str, Dict[str, Any]], List[Dict[str, Any]]]:
     """
-    Escanea los últimos 11 días en las 5 grandes ligas + Champions League,
-    Europa League, Conference League y Copas domésticas para:
-      1. Registrar la fecha exacta del último partido jugado por cada club europeo
-         y la competición previa (detectando fatiga entre semana <= 3 días).
-      2. Devolver los marcadores recientes verificados de las 5 ligas.
+    Escanea los últimos 9 días en 'America/Monterrey' (UTC-6) para las 5 grandes
+    ligas + Champions League, Europa League, Conference League y Copas domésticas:
+      1. Registra la fecha exacta del último partido real jugado por cada club
+         europeo y la competición previa.
+      2. Devuelve los marcadores recientes reales verificados de las 5 ligas.
     """
     ref_utc = now_utc or datetime.now(timezone.utc)
-    dt_ini = ref_utc - timedelta(days=11)
-    dt_fin = ref_utc
+    hoy_mty = ref_utc.astimezone(TZ_MONTERREY).date()
+    fechas_pasadas_ymd = [
+        (hoy_mty - timedelta(days=d)).strftime("%Y%m%d") for d in range(0, 10)
+    ]
 
     todas_competiciones: Dict[str, str] = {
         lc: cfg["name"] for lc, cfg in LEAGUES_CONFIG.items()
     }
     todas_competiciones.update(MIDWEEK_COMPETITIONS)
 
-    eventos_por_comp: Dict[str, List[Dict[str, Any]]] = {}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+    tareas: List[Tuple[str, str]] = [
+        (c_code, ymd)
+        for c_code in todas_competiciones
+        for ymd in fechas_pasadas_ymd
+    ]
+
+    eventos_por_comp: Dict[str, List[Dict[str, Any]]] = {c: [] for c in todas_competiciones}
+    vistos_por_comp: Dict[str, Set[str]] = {c: set() for c in todas_competiciones}
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
         fut_map = {
-            pool.submit(_consultar_eventos_rango, c_code, dt_ini, dt_fin): c_code
-            for c_code in todas_competiciones
+            pool.submit(_http_get_scoreboard_fecha, c_code, ymd, 7.0): c_code
+            for c_code, ymd in tareas
         }
         for fut in concurrent.futures.as_completed(fut_map):
             c_code = fut_map[fut]
             try:
-                eventos_por_comp[c_code] = fut.result()
+                evs, _, _ = fut.result()
             except Exception:
-                eventos_por_comp[c_code] = []
+                evs = []
+            for ev in evs:
+                eid = str(ev.get("id", "")).strip()
+                if eid and eid not in vistos_por_comp[c_code]:
+                    vistos_por_comp[c_code].add(eid)
+                    eventos_por_comp[c_code].append(ev)
 
     ultimo_partido_club: Dict[str, Dict[str, Any]] = {}
     marcadores_recientes: List[Dict[str, Any]] = []
@@ -1055,7 +1123,7 @@ def obtener_historial_reciente_y_fatiga(
             if not completed:
                 continue
 
-            dt_ev = _parse_iso_utc(comp.get("date") or ev.get("date") or "")
+            dt_ev = _parse_iso_utc(ev.get("date") or comp.get("date") or "")
             if dt_ev is None or dt_ev > ref_utc:
                 continue
 
@@ -1071,17 +1139,15 @@ def obtener_historial_reciente_y_fatiga(
             h_name = normalizar_club_eu(h_team.get("displayName") or h_team.get("name"))
             a_name = normalizar_club_eu(a_team.get("displayName") or a_team.get("name"))
 
-            h_logos = h_team.get("logos", []) or []
-            a_logos = a_team.get("logos", []) or []
             h_logo = obtener_escudo_espn_eu(
                 h_name,
                 espn_team_id=str(h_team.get("id", "")),
-                logo_url_api=h_logos[0].get("href") if h_logos else None,
+                logo_url_api=_extraer_url_logo_team_obj(h_team),
             )
             a_logo = obtener_escudo_espn_eu(
                 a_name,
                 espn_team_id=str(a_team.get("id", "")),
-                logo_url_api=a_logos[0].get("href") if a_logos else None,
+                logo_url_api=_extraer_url_logo_team_obj(a_team),
             )
 
             try:
@@ -1178,7 +1244,7 @@ def extraer_bajas_espn_partido(
             "resumen": "Plantilla titular sin bajas críticas reportadas",
         },
     }
-    if not event_id or event_id.startswith("FALLBACK"):
+    if not event_id:
         return resultado_vacio
 
     url = ESPN_SUMMARY_TPL.format(league=liga_code, event_id=event_id)
@@ -1353,103 +1419,69 @@ def _extraer_cuotas_espn_comp(comp: Dict[str, Any]) -> Dict[str, Any]:
     return out
 
 
-def _cartelera_respaldo_offline(now_utc: datetime) -> List[Dict[str, Any]]:
-    """
-    Cartelera de respaldo multi-liga únicamente en caso de que el entorno no tenga
-    conectividad de red hacia `site.api.espn.com`.
-    """
-    base_dt = now_utc.replace(minute=0, second=0, microsecond=0) + timedelta(hours=14)
-    muestras = [
-        ("eng.1", "Liverpool", " Newcastle United", 2, 3, 6),
-        ("eng.1", "Arsenal", "Chelsea", 4, 3, 3),
-        ("esp.1", "Real Madrid", "Sevilla", 6, 3, 7),
-        ("esp.1", "Atlético Madrid", "Getafe", 8, 7, 7),
-        ("ita.1", "Inter Milan", "Lazio", 10, 3, 7),
-        ("ita.1", "Atalanta", "AC Milan", 12, 6, 3),
-        ("ger.1", "Bayern Munich", "RB Leipzig", 5, 3, 6),
-        ("ger.1", "Borussia Dortmund", "Eintracht Frankfurt", 7, 6, 3),
-        ("fra.1", "Paris Saint-Germain", "AS Monaco", 9, 3, 7),
-        ("fra.1", "Olympique Marseille", "Lille", 11, 7, 3),
-    ]
-    partidos: List[Dict[str, Any]] = []
-    for idx, (lc, loc, vis, h_off, d_loc, d_vis) in enumerate(muestras, start=1):
-        loc_c = normalizar_club_eu(loc)
-        vis_c = normalizar_club_eu(vis)
-        dt_p = base_dt + timedelta(hours=h_off)
-        sort_k, fecha_cst = formatear_fecha_cst(dt_p)
-        partidos.append(
-            {
-                "event_id": f"FALLBACK-{idx:02d}",
-                "liga_code": lc,
-                "liga": LEAGUES_CONFIG[lc]["name"],
-                "dt_utc": dt_p,
-                "fecha_cst": fecha_cst,
-                "sort_key": sort_k,
-                "local": loc_c,
-                "visitante": vis_c,
-                "logo_local": obtener_escudo_espn_eu(loc_c),
-                "logo_visitante": obtener_escudo_espn_eu(vis_c),
-                "estado_partido": "PRE",
-                "goles_local_real": None,
-                "goles_visitante_real": None,
-                "dias_descanso_local": d_loc,
-                "dias_descanso_visitante": d_vis,
-                "comp_previa_local": "UEFA Champions League" if d_loc <= 3 else LEAGUES_CONFIG[lc]["name"],
-                "comp_previa_visitante": "UEFA Europa League" if d_vis <= 3 else LEAGUES_CONFIG[lc]["name"],
-                "bajas_local": [],
-                "bajas_visitante": [],
-                "resumen_bajas_local": "Sin bajas titulares críticas reportadas",
-                "resumen_bajas_visitante": "Sin bajas titulares críticas reportadas",
-                "pen_ataque_local": 0.0,
-                "pen_defensa_local": 0.0,
-                "pen_ataque_visitante": 0.0,
-                "pen_defensa_visitante": 0.0,
-                "odds_espn": {"fuente_cuotas": "Consenso Europeo"},
-            }
-        )
-    return partidos
-
-
 def obtener_jornada_5_ligas_espn(
-    dias_adelante: int = 6,
+    dias_adelante: int = 5,
     incluir_en_juego_y_hoy: bool = True,
     consultar_bajas: bool = True,
 ) -> Dict[str, Any]:
     """
-    Ejecuta la ingesta completa multi-liga desde ESPN:
+    Ejecuta la ingesta 100% REAL multi-liga desde ESPN (SIN datos mock ni fallback):
       1. Ratings actualizados por liga ('eu_stats_completo.csv') con promedios aislados.
       2. Historial de descanso y detección de partidos UEFA/Copa entre semana.
-      3. Cartelera próxima de las 5 ligas europeas con escudos CDN, cuotas ESPN y
-         reporte de bajas/suspensiones por partido.
+      3. Consulta explícita `?dates=YYYYMMDD` en zona horaria 'America/Monterrey'
+         (UTC-6) para cada una de las 5 ligas ('eng.1', 'esp.1', 'ita.1', 'ger.1',
+         'fra.1'), extrayendo equipos reales, fecha UTC convertida a Monterrey,
+         escudos reales `team['logo']` y cuotas reales `competitions[0]['odds']`.
+      4. Si ESPN falla o devuelve 0 partidos en la ventana solicitada para una liga,
+         imprime la URL consultada y el status code sin inventar jamás partidos.
     """
     now_utc = datetime.now(timezone.utc)
+    now_mty = now_utc.astimezone(TZ_MONTERREY)
+    hoy_mty = now_mty.date()
+
+    inicio_offset = 0 if incluir_en_juego_y_hoy else 1
+    fin_offset = max(1, int(dias_adelante))
+    # Incluimos +1 día UTC extra en la consulta para cubrir partidos nocturnos en Monterrey
+    # y luego filtramos exactamente por la fecha local en 'America/Monterrey' (UTC-6).
+    fecha_min_mty = hoy_mty + timedelta(days=inicio_offset)
+    fecha_max_mty = hoy_mty + timedelta(days=fin_offset)
+    fechas_consulta_ymd = [
+        (fecha_min_mty + timedelta(days=d)).strftime("%Y%m%d")
+        for d in range(0, (fecha_max_mty - fecha_min_mty).days + 2)
+    ]
+
     df_stats, promedios_liga = sincronizar_ratings_5_ligas(guardar_csv=True)
     ultimo_partido_club, marcadores_recientes = obtener_historial_reciente_y_fatiga(now_utc=now_utc)
 
-    dt_ini = now_utc - (timedelta(hours=10) if incluir_en_juego_y_hoy else timedelta(hours=1))
-    dt_fin = now_utc + timedelta(days=max(3, dias_adelante))
-
     eventos_por_liga: Dict[str, List[Dict[str, Any]]] = {}
+    trazas_por_liga: Dict[str, List[Tuple[str, int]]] = {}
+
     with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
         fut_map = {
-            pool.submit(_consultar_eventos_rango, lc, dt_ini, dt_fin): lc
+            pool.submit(_consultar_eventos_por_fechas_mty, lc, fechas_consulta_ymd): lc
             for lc in LEAGUES_CONFIG
         }
         for fut in concurrent.futures.as_completed(fut_map):
             lc = fut_map[fut]
             try:
-                evs = fut.result()
-            except Exception:
-                evs = []
-            # Si una liga está en parón corto de 7 días (ej. invierno), buscar hasta +16 días
-            if not evs:
-                evs = _consultar_eventos_rango(lc, dt_fin, now_utc + timedelta(days=16))
+                evs, trazas = fut.result()
+            except Exception as exc:
+                print(f"[ERROR ESPN] Fallo inesperado consultando {lc}: {exc}")
+                evs, trazas = [], []
             eventos_por_liga[lc] = evs
+            trazas_por_liga[lc] = trazas
 
     partidos_raw: List[Dict[str, Any]] = []
     seen_event_ids: Set[str] = set()
 
+    print(
+        f"[ESPN SCOREBOARD] Ventana America/Monterrey (UTC-6): "
+        f"{fecha_min_mty.strftime('%Y-%m-%d')} -> {fecha_max_mty.strftime('%Y-%m-%d')}"
+    )
+
     for lc, cfg in LEAGUES_CONFIG.items():
+        partidos_liga_actual: List[Dict[str, Any]] = []
+
         for ev in eventos_por_liga.get(lc, []):
             ev_id = str(ev.get("id", "")).strip()
             if not ev_id or ev_id in seen_event_ids:
@@ -1462,41 +1494,46 @@ def obtener_jornada_5_ligas_espn(
             st_type = (comp.get("status", {}) or {}).get("type", {}) or {}
             state_str = str(st_type.get("state", "pre")).lower()
             completed = bool(st_type.get("completed")) or state_str == "post"
-
-            # Para proyección pre-jornada priorizamos partidos futuros o en juego del día
             if completed:
+                continue
+
+            dt_kickoff = _parse_iso_utc(ev.get("date") or comp.get("date") or "")
+            if dt_kickoff is None:
+                continue
+
+            fecha_local_mty = dt_kickoff.astimezone(TZ_MONTERREY).date()
+            if fecha_local_mty < fecha_min_mty or fecha_local_mty > fecha_max_mty:
                 continue
 
             competitors = comp.get("competitors", []) or []
             if len(competitors) < 2:
                 continue
-            seen_event_ids.add(ev_id)
 
-            home_c = next((x for x in competitors if x.get("homeAway") == "home"), competitors[0])
-            away_c = next((x for x in competitors if x.get("homeAway") == "away"), competitors[1])
+            home_c = next((x for x in competitors if x.get("homeAway") == "home"), None)
+            away_c = next((x for x in competitors if x.get("homeAway") == "away"), None)
+            if home_c is None or away_c is None:
+                continue
+
+            seen_event_ids.add(ev_id)
 
             h_team = home_c.get("team", {}) or {}
             a_team = away_c.get("team", {}) or {}
             local_canon = normalizar_club_eu(h_team.get("displayName") or h_team.get("name"))
             visit_canon = normalizar_club_eu(a_team.get("displayName") or a_team.get("name"))
 
-            h_logos = h_team.get("logos", []) or []
-            a_logos = a_team.get("logos", []) or []
             logo_local = obtener_escudo_espn_eu(
                 local_canon,
                 espn_team_id=str(h_team.get("id", "")),
-                logo_url_api=h_logos[0].get("href") if h_logos else None,
+                logo_url_api=_extraer_url_logo_team_obj(h_team),
             )
             logo_visit = obtener_escudo_espn_eu(
                 visit_canon,
                 espn_team_id=str(a_team.get("id", "")),
-                logo_url_api=a_logos[0].get("href") if a_logos else None,
+                logo_url_api=_extraer_url_logo_team_obj(a_team),
             )
 
-            dt_kickoff = _parse_iso_utc(comp.get("date") or ev.get("date") or "") or (now_utc + timedelta(days=1))
             sort_k, fecha_cst = formatear_fecha_cst(dt_kickoff)
 
-            # Cálculo exacto de días de descanso respecto al kickoff del encuentro
             prev_loc = ultimo_partido_club.get(local_canon)
             prev_vis = ultimo_partido_club.get(visit_canon)
             if prev_loc and dt_kickoff > prev_loc["dt_utc"]:
@@ -1515,7 +1552,7 @@ def obtener_jornada_5_ligas_espn(
 
             odds_espn = _extraer_cuotas_espn_comp(comp)
 
-            partidos_raw.append(
+            partidos_liga_actual.append(
                 {
                     "event_id": ev_id,
                     "liga_code": lc,
@@ -1538,23 +1575,33 @@ def obtener_jornada_5_ligas_espn(
                 }
             )
 
-    if not partidos_raw:
-        partidos_raw = _cartelera_respaldo_offline(now_utc)
-    else:
-        # Limitar a la jornada inmediata por liga (máximo 10-12 partidos por liga)
-        conteo_por_liga: Dict[str, int] = {lc: 0 for lc in LEAGUES_CONFIG}
-        partidos_raw.sort(key=lambda x: x["sort_key"])
-        filtrados: List[Dict[str, Any]] = []
-        for p in partidos_raw:
-            lc = p["liga_code"]
-            max_j = 9 if lc in ("ger.1", "fra.1") else 10
-            if conteo_por_liga[lc] < max_j:
-                filtrados.append(p)
-                conteo_por_liga[lc] += 1
-        partidos_raw = filtrados
+        partidos_liga_actual.sort(key=lambda x: x["sort_key"])
+        n_encontrados = len(partidos_liga_actual)
+        if n_encontrados > 0:
+            print(
+                f"  [OK] {cfg['name']} ({lc}): {n_encontrados} partidos reales encontrados en ESPN."
+            )
+        else:
+            trazas_txt = ", ".join(
+                f"{u} [HTTP {st}]" for u, st in trazas_por_liga.get(lc, [])
+            )
+            print(
+                f"  [0 PARTIDOS] {cfg['name']} ({lc}): 0 partidos encontrados en ESPN | "
+                f"URLs consultadas: {trazas_txt or 'sin respuesta'}"
+            )
 
-    # Consultar bajas clave y suspensiones en paralelo para los partidos activos
-    if consultar_bajas and partidos_raw and not str(partidos_raw[0]["event_id"]).startswith("FALLBACK"):
+        partidos_raw.extend(partidos_liga_actual)
+
+    partidos_raw.sort(key=lambda x: x["sort_key"])
+
+    if not partidos_raw:
+        print(
+            "[ESPN SCOREBOARD] 0 partidos encontrados en las 5 ligas para la ventana solicitada. "
+            "No se utilizarán datos mock ni partidos de respaldo."
+        )
+
+    # Consultar bajas clave y suspensiones en paralelo para los partidos reales encontrados
+    if consultar_bajas and partidos_raw:
         with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:
             fut_bajas = {
                 pool.submit(
@@ -1812,12 +1859,14 @@ def main() -> None:
         paquete = obtener_jornada_5_ligas_espn(dias_adelante=args.days, consultar_bajas=True)
         print(
             f"[SYNC ESPN EUROPA TOP 5] Timestamp: {paquete['timestamp_utc']} | "
-            f"Partidos activos: {len(paquete['partidos'])} | "
+            f"Partidos reales activos: {len(paquete['partidos'])} | "
             f"Clubes indexados: {len(paquete['df_stats'])}"
         )
         for lc, avg_v in paquete["promedios_liga"].items():
-            n_p = sum(1 for p in paquete["partidos"] if p["liga_code"] == lc)
-            print(f"  - {LEAGUES_CONFIG[lc]['name']} ({lc}): {n_p} partidos | Media GF/club = {avg_v:.3f}")
+            partidos_lc = [p for p in paquete["partidos"] if p["liga_code"] == lc]
+            print(f"  - {LEAGUES_CONFIG[lc]['name']} ({lc}): {len(partidos_lc)} partidos | Media GF/club = {avg_v:.3f}")
+            for p_item in partidos_lc:
+                print(f"      * {p_item['fecha_cst']} | {p_item['local']} vs {p_item['visitante']} (ID {p_item['event_id']})")
 
 
 if __name__ == "__main__":

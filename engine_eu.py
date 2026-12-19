@@ -382,25 +382,23 @@ def simular_partido_eu(
     lam_home_base = st_loc["Atk_Rating"] * st_vis["Def_Rating"] * avg_gf_liga * home_adv
     lam_away_base = st_vis["Atk_Rating"] * st_loc["Def_Rating"] * avg_gf_liga * away_fac
 
-    # 2) Ajuste por descanso corto / fatiga entre semana (Champions, Europa League, <= 3 días)
+    # 2) Ajuste suave por descanso corto (-5% a -7%) SOLO con asimetría real (<= 3d vs >= 6d)
     dias_loc = int(partido.get("dias_descanso_local", 7))
     dias_vis = int(partido.get("dias_descanso_visitante", 7))
     comp_prev_loc = str(partido.get("comp_previa_local", liga_nombre))
     comp_prev_vis = str(partido.get("comp_previa_visitante", liga_nombre))
 
-    fatiga_loc = dias_loc <= 3
-    fatiga_vis = dias_vis <= 3
+    fatiga_loc = (dias_loc <= 3) and (dias_vis >= 6)
+    fatiga_vis = (dias_vis <= 3) and (dias_loc >= 6)
 
     mult_fatiga_home = 1.0
     mult_fatiga_away = 1.0
     if fatiga_loc:
-        es_uefa_l = "UEFA" in comp_prev_loc.upper() or "CHAMPIONS" in comp_prev_loc.upper() or "EUROPA" in comp_prev_loc.upper()
-        mult_fatiga_home *= (0.915 if es_uefa_l else 0.935)
-        mult_fatiga_away *= (1.055 if es_uefa_l else 1.040)
+        es_uefa_l = any(k in comp_prev_loc.upper() for k in ("UEFA", "CHAMPIONS", "EUROPA", "CONFERENCE"))
+        mult_fatiga_home = 0.935 if es_uefa_l else 0.950  # -6.5% UEFA / -5.0% doméstica
     if fatiga_vis:
-        es_uefa_v = "UEFA" in comp_prev_vis.upper() or "CHAMPIONS" in comp_prev_vis.upper() or "EUROPA" in comp_prev_vis.upper()
-        mult_fatiga_away *= (0.905 if es_uefa_v else 0.925)
-        mult_fatiga_home *= (1.065 if es_uefa_v else 1.045)
+        es_uefa_v = any(k in comp_prev_vis.upper() for k in ("UEFA", "CHAMPIONS", "EUROPA", "CONFERENCE"))
+        mult_fatiga_away = 0.930 if es_uefa_v else 0.945  # -7.0% UEFA / -5.5% doméstica
 
     # 3) Penalización por bajas clave y suspensiones de titulares (ESPN)
     pen_atk_loc = float(partido.get("pen_ataque_local", 0.0))
@@ -704,19 +702,26 @@ def simular_partido_eu(
     if (p_btts_si * 100.0) > 58.0 and (p_over25 * 100.0) > 58.0:
         edge_badges.append("🔥 BTTS + OVER 2.5")
 
-    # Badge 3: 🪫 FATIGA ENTRE SEMANA si el rival (o un club en disputa) jugó hace <= 3 días
+    # Badge 3: 🪫 FATIGA ENTRE SEMANA solo cuando existe asimetría real (<= 3d vs >= 6d)
     if fatiga_loc or fatiga_vis:
         edge_badges.append("🪫 FATIGA ENTRE SEMANA")
 
-    # Seleccionar el mejor pick cuantitativo del partido (priorizando +EV > 0 y alta probabilidad)
-    candidatos_ev_pos = [m for m in mercados_detalle if m["ev_pct"] > 0.0 and m["prob_pct"] >= 42.0]
+    # Seleccionar PICK MODELO exigiendo cuota >= 1.45 y probabilidad >= 45%
+    elegibles_modelo = [
+        m for m in mercados_detalle
+        if float(m["cuota_mercado"]) >= 1.45 and float(m["prob_pct"]) >= 45.0
+    ]
+    candidatos_ev_pos = [m for m in elegibles_modelo if float(m["ev_pct"]) > 0.0]
     if candidatos_ev_pos:
         mejor_pick = max(
             candidatos_ev_pos,
             key=lambda m: (m["ev_pct"] * 0.65) + (m["prob_pct"] * 0.12),
         )
+    elif elegibles_modelo:
+        mejor_pick = max(elegibles_modelo, key=lambda m: (m["ev_pct"], m["prob_pct"]))
     else:
-        mejor_pick = max(mercados_detalle, key=lambda m: (m["prob_pct"], m["ev_pct"]))
+        pool_cuota = [m for m in mercados_detalle if float(m["cuota_mercado"]) >= 1.45] or mercados_detalle
+        mejor_pick = max(pool_cuota, key=lambda m: (m["prob_pct"], m["ev_pct"]))
 
     # Sub-matriz 6x6 (0..5 goles) para heatmap interactivo en Streamlit
     matriz_6x6 = [
@@ -846,11 +851,13 @@ def seleccionar_top_5_picks_europa(resultados: List[Dict[str, Any]]) -> List[Dic
     for res in resultados:
         for m in res["mercados"]:
             prob = float(m["prob_pct"])
+            cuota_mkt = float(m["cuota_mercado"])
             ev = float(m["ev_pct"])
-            if prob < 48.0:
+            # Filtro estricto institucional: cuota >= 1.45 y probabilidad >= 45%
+            if prob < 45.0 or cuota_mkt < 1.45:
                 continue
             bonus_badge = 2.5 if res["edge_badges"] else 0.0
-            score_sharp = (ev * 0.70) + ((prob - 50.0) * 0.38) + bonus_badge
+            score_sharp = (ev * 0.70) + ((prob - 45.0) * 0.38) + bonus_badge
             eq_ref = m.get("equipo_ref") or res["local"]
             logo_ref = res["logo_local"] if eq_ref == res["local"] else res["logo_visitante"]
             candidatos.append(
@@ -865,7 +872,7 @@ def seleccionar_top_5_picks_europa(resultados: List[Dict[str, Any]]) -> List[Dic
                     "familia": m["familia"],
                     "seleccion": m["seleccion"],
                     "prob_pct": prob,
-                    "cuota_mercado": float(m["cuota_mercado"]),
+                    "cuota_mercado": cuota_mkt,
                     "cuota_justa": float(m["cuota_justa"]),
                     "ev_pct": ev,
                     "logo_url": logo_ref,
@@ -986,6 +993,18 @@ def construir_proyecciones_partidos_df(resultados: List[Dict[str, Any]]) -> pd.D
                 "Edge_Badges": r["edge_badges_str"] or "—",
             }
         )
+    if not filas:
+        return pd.DataFrame(
+            columns=[
+                "Liga", "Fecha_CST", "Local", "Visitante", "Marcador_Proy",
+                "xG_Local", "xG_Visitante", "xG_Total", "Prob_1_%", "Prob_X_%",
+                "Prob_2_%", "Prob_1X_%", "Prob_X2_%", "AH_Local_-0.5_%",
+                "AH_Local_-1.0_%", "AH_Visita_+0.5_%", "AH_Visita_+1.0_%",
+                "Prob_Over25_%", "Prob_Under25_%", "Prob_BTTS_Si_%", "Cuota_1",
+                "Cuota_X", "Cuota_2", "Cuota_Over25", "Cuota_BTTS_Si",
+                "Mejor_Pick", "Prob_Pick_%", "EV_Pick_%", "Edge_Badges",
+            ]
+        )
     return pd.DataFrame(filas)
 
 
@@ -1024,12 +1043,21 @@ def construir_bajas_y_descanso_df(resultados: List[Dict[str, Any]]) -> pd.DataFr
                     "Condicion": cond,
                     "Dias_Descanso": dias,
                     "Competicion_Previa": comp_p,
-                    "Fatiga_Entre_Semana": "🪫 SÍ (<=3d)" if fatiga else "🟢 NO",
+                    "Fatiga_Entre_Semana": "🪫 SÍ (Asimétrica <=3d vs >=6d)" if fatiga else "🟢 NO",
                     "Bajas_y_Suspensiones_ESPN": res_bajas,
                     "Penalizacion_Ataque_%": round(-p_atk * 100.0, 1),
                     "Vulnerabilidad_Defensa_%": round(p_def * 100.0, 1),
                 }
             )
+    if not filas:
+        return pd.DataFrame(
+            columns=[
+                "Liga", "Fecha_CST", "Partido", "Equipo", "Condicion",
+                "Dias_Descanso", "Competicion_Previa", "Fatiga_Entre_Semana",
+                "Bajas_y_Suspensiones_ESPN", "Penalizacion_Ataque_%",
+                "Vulnerabilidad_Defensa_%",
+            ]
+        )
     return pd.DataFrame(filas)
 
 

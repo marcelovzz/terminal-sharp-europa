@@ -378,6 +378,14 @@ def construir_html_reporte_europa(
 
         bloques_ligas_html += header_liga_html + tarjetas_liga
 
+    if not bloques_ligas_html:
+        bloques_ligas_html = (
+            '<div style="background:#161b22; border:1px solid #30363d; border-radius:12px; '
+            'padding:18px; text-align:center; color:#94a3b8; font-size:13px;">'
+            '0 partidos reales programados en ESPN para la ventana de fechas consultada.'
+            '</div>'
+        )
+
     page_css = (
         "@page { size: A4; margin: 10mm; background-color: #0d1117; } "
         if modo_pdf
