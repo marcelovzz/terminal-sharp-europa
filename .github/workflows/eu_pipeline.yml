@@ -1,0 +1,92 @@
+name: Europe Top 5 Quant Pipeline & Resend Briefing
+
+on:
+  schedule:
+    # Viernes — Reporte Pre-Jornada Europa: 16:00 UTC (10:00 AM CST Monterrey/CDMX)
+    - cron: '0 16 * * 5'
+    # Sábado — Reporte Pre-Jornada Europa: 12:00 UTC (06:00 AM CST Monterrey/CDMX)
+    - cron: '0 12 * * 6'
+    # Domingo — Reporte Pre-Jornada Europa: 12:00 UTC (06:00 AM CST Monterrey/CDMX)
+    - cron: '0 12 * * 0'
+    # Lunes por la mañana — Auto-Calibración Post-Jornada & Audit_Log: 13:00 UTC (07:00 AM CST)
+    - cron: '0 13 * * 1'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Modo de ejecución: send_report (reporte Resend + PDF + Excel) o calibrate (auto-calibración post-jornada)'
+        required: false
+        default: 'send_report'
+        type: choice
+        options:
+          - send_report
+          - calibrate
+      days_ahead:
+        description: 'Ventana de días hacia adelante para la cartelera ESPN'
+        required: false
+        default: '5'
+
+permissions:
+  contents: write
+
+jobs:
+  eu-top5-quant-pipeline:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Ubuntu system dependencies for WeasyPrint
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libpango-1.0-0 \
+            libpangoft2-1.0-0 \
+            libcairo2 \
+            libgdk-pixbuf-2.0-0 \
+            libgdk-pixbuf-xlib-2.0-0 \
+            libffi-dev \
+            shared-mime-info \
+            fonts-dejavu-core
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Monday Post-Matchday Auto-Calibration (Ratings & Audit_Log)
+        if: ${{ github.event.schedule == '0 13 * * 1' || github.event.inputs.mode == 'calibrate' }}
+        run: |
+          python sync_espn_eu.py --calibrate
+
+      - name: Pre-Matchday ESPN Sync, 5,000 Poisson/Dixon-Coles Sims & Resend Dispatch
+        if: ${{ github.event.schedule != '0 13 * * 1' && github.event.inputs.mode != 'calibrate' }}
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          TO_EMAIL: ${{ secrets.TO_EMAIL }}
+          FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+        run: |
+          python sync_espn_eu.py --days ${{ github.event.inputs.days_ahead || '5' }}
+          python resend_eu.py
+
+      - name: Commit & Push Updated Ratings, Projections & Audit_Log
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add eu_stats_completo.csv eu_audit_log.csv eu_quant_projections.xlsx || true
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(europa): auto-sync ratings projections and Audit_Log"
+            git pull --rebase origin main
+            git push origin main
+          else
+            echo "Sin cambios nuevos en CSV/Excel para commitear."
+          fi

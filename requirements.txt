@@ -1,0 +1,9 @@
+streamlit>=1.36.0
+pandas>=2.1.0
+numpy>=1.26.0
+requests>=2.31.0
+openpyxl>=3.1.2
+plotly>=5.20.0
+weasyprint>=61.0
+reportlab>=4.1.0
+fpdf2>=2.7.8

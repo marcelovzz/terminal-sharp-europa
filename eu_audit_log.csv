@@ -1,0 +1,6 @@
+Event_ID,Fecha_Calibracion,Liga_Code,Liga,Partido,Marcador_Proy,Marcador_Real,Mercado_Eval,Pick_Principal,Prob_Modelo_%,Resultado_Pick,Brier_Score,Delta_xG_Local,Delta_xG_Visita,Notas
+INIT-ENG-01,2026-12-14 07:00 CST,eng.1,Premier League,Arsenal vs Everton,2.1 - 0.7,2 - 0,1X2,Arsenal (1),73.4,HIT,0.071,+0.012,-0.008,Calibración base post-jornada Premier League
+INIT-ESP-01,2026-12-14 07:00 CST,esp.1,LaLiga,Atlético Madrid vs Getafe,1.6 - 0.6,1 - 0,Doble Oportunidad,Atlético Madrid 1X,86.2,HIT,0.019,-0.009,-0.011,Calibración base post-jornada LaLiga (Low-xG)
+INIT-ITA-01,2026-12-14 07:00 CST,ita.1,Serie A,Inter Milan vs Lazio,2.1 - 1.1,3 - 1,O/U 2.5,Over 2.5,61.8,HIT,0.146,+0.024,+0.004,Calibración base post-jornada Serie A
+INIT-GER-01,2026-12-14 07:00 CST,ger.1,Bundesliga,Bayern Munich vs Eintracht Frankfurt,2.6 - 1.2,3 - 2,BTTS,BTTS - Sí,63.5,HIT,0.133,+0.018,+0.021,Calibración base post-jornada Bundesliga
+INIT-FRA-01,2026-12-14 07:00 CST,fra.1,Ligue 1,Paris Saint-Germain vs Olympique Lyonnais,2.3 - 1.0,3 - 1,1X2,Paris Saint-Germain (1),68.9,HIT,0.097,+0.019,+0.002,Calibración base post-jornada Ligue 1

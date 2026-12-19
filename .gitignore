@@ -1,0 +1,21 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local secrets & OS files
+.env
+.streamlit/secrets.toml
+.DS_Store
+Thumbs.db
+
+# Temporary artifacts
+*.tmp
+*.bak
+Terminal_Sharp_Europa_Briefing.pdf
+eu_briefing_preview.html
