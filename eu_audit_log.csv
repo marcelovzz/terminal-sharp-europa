@@ -1,6 +1,43 @@
 Event_ID,Fecha_Calibracion,Liga_Code,Liga,Partido,Marcador_Proy,Marcador_Real,Mercado_Eval,Pick_Principal,Prob_Modelo_%,Resultado_Pick,Brier_Score,Delta_xG_Local,Delta_xG_Visita,Notas
-INIT-ENG-01,2026-12-14 07:00 CST,eng.1,Premier League,Arsenal vs Everton,2.1 - 0.7,2 - 0,1X2,Arsenal (1),73.4,HIT,0.071,+0.012,-0.008,Calibración base post-jornada Premier League
+401875016,2026-12-21 15:26 CST,ita.1,Serie A,Frosinone vs Lazio,1.6 - 3.0,2 - 6,ML (1X2),ML Lazio (2),65.6,HIT,0.0591,+0.015,+0.077,Auto-calibración ESPN (VIE 18/12 · 11:30 CST)
+401884700,2026-12-21 15:26 CST,ger.1,Bundesliga,Bayern Munich vs Werder Bremen,2.8 - 0.9,2 - 0,ML (1X2),ML Bayern Munich (1),77.0,HIT,0.0267,-0.032,-0.034,Auto-calibración ESPN (VIE 18/12 · 13:30 CST)
+401874996,2026-12-21 15:26 CST,ita.1,Serie A,Lecce vs Inter Milan,1.1 - 3.4,1 - 5,ML (1X2),ML Inter Milan (2),80.8,HIT,0.0185,-0.003,+0.061,Auto-calibración ESPN (VIE 18/12 · 13:45 CST)
+401879203,2026-12-21 15:26 CST,eng.1,Premier League,Brentford vs Newcastle United,1.9 - 1.1,1 - 4,ML (1X2),ML Brentford (1),56.7,MISS,0.3298,-0.036,+0.077,Auto-calibración ESPN (SÁB 19/12 · 06:30 CST)
+401882758,2026-12-21 15:26 CST,esp.1,LaLiga,Sevilla vs Racing Santander,3.4 - 1.2,4 - 0,ML (1X2),ML Sevilla (1),78.7,HIT,0.0229,+0.023,-0.046,Auto-calibración ESPN (SÁB 19/12 · 07:00 CST)
+401874973,2026-12-21 15:26 CST,ita.1,Serie A,Sassuolo vs Parma,1.9 - 1.0,4 - 1,ML (1X2),ML Sassuolo (1),58.9,HIT,0.0845,+0.077,+0.002,Auto-calibración ESPN (SÁB 19/12 · 08:00 CST)
+401884698,2026-12-21 15:26 CST,ger.1,Bundesliga,Bayer Leverkusen vs Eintracht Frankfurt,3.5 - 1.3,4 - 1,ML (1X2),ML Bayer Leverkusen (1),78.2,HIT,0.0239,+0.020,-0.011,Auto-calibración ESPN (SÁB 19/12 · 08:30 CST)
+401884696,2026-12-21 15:26 CST,ger.1,Bundesliga,FC Augsburg vs SC Paderborn 07,2.7 - 1.4,3 - 2,ML (1X2),ML FC Augsburg (1),64.3,HIT,0.0637,+0.012,+0.022,Auto-calibración ESPN (SÁB 19/12 · 08:30 CST)
+401884695,2026-12-21 15:26 CST,ger.1,Bundesliga,FSV Mainz 05 vs FC Köln,1.8 - 1.8,2 - 2,Doble Oportunidad,FC Köln X2,61.6,HIT,0.3053,+0.008,+0.007,Auto-calibración ESPN (SÁB 19/12 · 08:30 CST)
+401884692,2026-12-21 15:26 CST,ger.1,Bundesliga,SV Elversberg vs Hamburger SV,2.6 - 1.1,1 - 1,ML (1X2),ML SV Elversberg (1),69.5,MISS,0.3991,-0.060,-0.003,Auto-calibración ESPN (SÁB 19/12 · 08:30 CST)
+401878740,2026-12-21 15:26 CST,eng.1,Premier League,Bournemouth vs Coventry City,2.4 - 1.0,1 - 1,ML (1X2),ML Bournemouth (1),68.1,MISS,0.3857,-0.052,+0.001,Auto-calibración ESPN (SÁB 19/12 · 09:00 CST)
+401879201,2026-12-21 15:26 CST,eng.1,Premier League,Leeds United vs Fulham,1.6 - 0.5,3 - 0,ML (1X2),ML Leeds United (1),65.1,HIT,0.064,+0.054,-0.018,Auto-calibración ESPN (SÁB 19/12 · 09:00 CST)
+401879199,2026-12-21 15:26 CST,eng.1,Premier League,Manchester City vs Hull City,1.6 - 1.2,2 - 1,Doble Oportunidad,Manchester City 1X,71.8,HIT,0.1396,+0.015,-0.008,Auto-calibración ESPN (SÁB 19/12 · 09:00 CST)
+401882757,2026-12-21 15:26 CST,esp.1,LaLiga,Valencia vs Espanyol,0.7 - 1.0,0 - 2,Doble Oportunidad,Espanyol X2,75.6,HIT,0.1704,-0.026,+0.039,Auto-calibración ESPN (SÁB 19/12 · 09:15 CST)
+401875044,2026-12-21 15:26 CST,ita.1,Serie A,AC Milan vs Como,1.3 - 1.0,1 - 1,Doble Oportunidad,AC Milan 1X,72.0,HIT,0.2624,-0.011,+0.001,Auto-calibración ESPN (SÁB 19/12 · 11:00 CST)
+401879200,2026-12-21 15:26 CST,eng.1,Premier League,Liverpool vs Tottenham Hotspur,1.2 - 0.7,2 - 1,Doble Oportunidad,Liverpool 1X,78.8,HIT,0.1315,+0.029,+0.011,Auto-calibración ESPN (SÁB 19/12 · 11:30 CST)
+401882760,2026-12-21 15:26 CST,esp.1,LaLiga,Osasuna vs Villarreal,1.0 - 1.9,1 - 3,ML (1X2),ML Villarreal (2),60.2,HIT,0.0793,+0.002,+0.041,Auto-calibración ESPN (SÁB 19/12 · 11:30 CST)
+401884699,2026-12-21 15:26 CST,ger.1,Bundesliga,RB Leipzig vs Borussia Dortmund,1.6 - 1.5,2 - 0,Doble Oportunidad,RB Leipzig 1X,65.5,HIT,0.1716,+0.014,-0.056,Auto-calibración ESPN (SÁB 19/12 · 11:30 CST)
+401874813,2026-12-21 15:26 CST,ita.1,Serie A,AS Roma vs Juventus,2.0 - 1.1,0 - 3,ML (1X2),ML AS Roma (1),59.7,MISS,0.3508,-0.077,+0.074,Auto-calibración ESPN (SÁB 19/12 · 13:45 CST)
+401882762,2026-12-21 15:26 CST,esp.1,LaLiga,Barcelona vs Real Sociedad,3.8 - 0.9,3 - 0,ML (1X2),ML Barcelona (1),86.7,HIT,0.0091,-0.031,-0.036,Auto-calibración ESPN (SÁB 19/12 · 14:00 CST)
+401874836,2026-12-21 15:26 CST,ita.1,Serie A,Fiorentina vs Bologna,1.1 - 1.7,1 - 3,Doble Oportunidad,Bologna X2,76.3,HIT,0.1122,-0.004,+0.048,Auto-calibración ESPN (DOM 20/12 · 05:30 CST)
+401882759,2026-12-21 15:26 CST,esp.1,LaLiga,Rayo Vallecano vs Málaga,2.4 - 1.0,3 - 2,ML (1X2),ML Rayo Vallecano (1),67.8,HIT,0.052,+0.024,+0.038,Auto-calibración ESPN (DOM 20/12 · 07:00 CST)
+401878739,2026-12-21 15:26 CST,eng.1,Premier League,Brighton & Hove Albion vs Ipswich Town,3.5 - 0.5,4 - 0,ML (1X2),ML Brighton & Hove Albion (1),90.4,HIT,0.005,+0.020,-0.020,Auto-calibración ESPN (DOM 20/12 · 08:00 CST)
+401879198,2026-12-21 15:26 CST,eng.1,Premier League,Nottingham Forest vs Everton,1.2 - 1.0,2 - 1,Doble Oportunidad,Nottingham Forest 1X,70.6,HIT,0.1695,+0.030,+0.001,Auto-calibración ESPN (DOM 20/12 · 08:00 CST)
+401878738,2026-12-21 15:26 CST,eng.1,Premier League,Sunderland vs Crystal Palace,1.7 - 1.4,2 - 2,Doble Oportunidad,Sunderland 1X,67.2,HIT,0.293,+0.013,+0.022,Auto-calibración ESPN (DOM 20/12 · 08:00 CST)
+401874785,2026-12-21 15:26 CST,ita.1,Serie A,Torino vs Cagliari,1.4 - 0.6,1 - 0,Doble Oportunidad,Torino 1X,82.7,HIT,0.1032,-0.015,-0.025,Auto-calibración ESPN (DOM 20/12 · 08:00 CST)
+401875118,2026-12-21 15:26 CST,ita.1,Serie A,Venezia vs Monza,1.0 - 1.7,1 - 2,ML (1X2),ML Monza (2),54.6,HIT,0.1034,+0.001,+0.012,Auto-calibración ESPN (DOM 20/12 · 08:00 CST)
+401884697,2026-12-21 15:26 CST,ger.1,Bundesliga,SC Freiburg vs VfB Stuttgart,2.5 - 0.9,2 - 1,ML (1X2),ML SC Freiburg (1),71.7,HIT,0.0403,-0.019,+0.003,Auto-calibración ESPN (DOM 20/12 · 08:30 CST)
+401882764,2026-12-21 15:26 CST,esp.1,LaLiga,Celta Vigo vs Atlético Madrid,0.8 - 1.6,0 - 2,ML (1X2),ML Atlético Madrid (2),56.7,HIT,0.0946,-0.030,+0.015,Auto-calibración ESPN (DOM 20/12 · 09:15 CST)
+401879204,2026-12-21 15:26 CST,eng.1,Premier League,Arsenal vs Manchester United,3.0 - 0.7,3 - 2,ML (1X2),ML Arsenal (1),82.9,HIT,0.0151,-0.002,+0.048,Auto-calibración ESPN (DOM 20/12 · 10:30 CST)
+401884694,2026-12-21 15:26 CST,ger.1,Bundesliga,Union Berlin vs TSG Hoffenheim,1.0 - 2.4,1 - 5,ML (1X2),ML TSG Hoffenheim (2),68.1,HIT,0.051,-0.000,+0.077,Auto-calibración ESPN (DOM 20/12 · 10:30 CST)
+401875045,2026-12-21 15:26 CST,ita.1,Serie A,Genoa vs Udinese,1.5 - 1.1,0 - 2,Doble Oportunidad,Genoa 1X,71.5,MISS,0.2621,-0.057,+0.034,Auto-calibración ESPN (DOM 20/12 · 11:00 CST)
+401882766,2026-12-21 15:26 CST,esp.1,LaLiga,Alavés vs Elche,2.0 - 0.9,2 - 0,ML (1X2),ML Alavés (1),62.9,HIT,0.0691,+0.001,-0.034,Auto-calibración ESPN (DOM 20/12 · 11:30 CST)
+401882761,2026-12-21 15:26 CST,esp.1,LaLiga,Getafe vs Levante,0.8 - 1.2,1 - 0,Doble Oportunidad,Levante X2,76.9,MISS,0.3006,+0.009,-0.047,Auto-calibración ESPN (DOM 20/12 · 11:30 CST)
+401884693,2026-12-21 15:26 CST,ger.1,Bundesliga,Schalke 04 vs Borussia Mönchengladbach,1.3 - 1.2,2 - 1,Doble Oportunidad,Schalke 04 1X,65.8,HIT,0.1901,+0.028,-0.007,Auto-calibración ESPN (DOM 20/12 · 12:30 CST)
+401874777,2026-12-21 15:26 CST,ita.1,Serie A,Atalanta vs Napoli,1.5 - 1.5,2 - 2,Doble Oportunidad,Atalanta 1X,63.4,HIT,0.2871,+0.018,+0.020,Auto-calibración ESPN (DOM 20/12 · 13:45 CST)
+401882763,2026-12-21 15:26 CST,esp.1,LaLiga,Deportivo La Coruña vs Real Madrid,0.7 - 2.5,0 - 3,ML (1X2),ML Real Madrid (2),75.5,HIT,0.0307,-0.028,+0.021,Auto-calibración ESPN (DOM 20/12 · 14:00 CST)
+INIT-ENG-01,2026-12-14 07:00 CST,eng.1,Premier League,Arsenal vs Everton,2.1 - 0.7,2 - 0,1X2,Arsenal (1),73.4,HIT,0.071,0.012,-0.008,Calibración base post-jornada Premier League
 INIT-ESP-01,2026-12-14 07:00 CST,esp.1,LaLiga,Atlético Madrid vs Getafe,1.6 - 0.6,1 - 0,Doble Oportunidad,Atlético Madrid 1X,86.2,HIT,0.019,-0.009,-0.011,Calibración base post-jornada LaLiga (Low-xG)
-INIT-ITA-01,2026-12-14 07:00 CST,ita.1,Serie A,Inter Milan vs Lazio,2.1 - 1.1,3 - 1,O/U 2.5,Over 2.5,61.8,HIT,0.146,+0.024,+0.004,Calibración base post-jornada Serie A
-INIT-GER-01,2026-12-14 07:00 CST,ger.1,Bundesliga,Bayern Munich vs Eintracht Frankfurt,2.6 - 1.2,3 - 2,BTTS,BTTS - Sí,63.5,HIT,0.133,+0.018,+0.021,Calibración base post-jornada Bundesliga
-INIT-FRA-01,2026-12-14 07:00 CST,fra.1,Ligue 1,Paris Saint-Germain vs Olympique Lyonnais,2.3 - 1.0,3 - 1,1X2,Paris Saint-Germain (1),68.9,HIT,0.097,+0.019,+0.002,Calibración base post-jornada Ligue 1
+INIT-ITA-01,2026-12-14 07:00 CST,ita.1,Serie A,Inter Milan vs Lazio,2.1 - 1.1,3 - 1,O/U 2.5,Over 2.5,61.8,HIT,0.146,0.024,0.004,Calibración base post-jornada Serie A
+INIT-GER-01,2026-12-14 07:00 CST,ger.1,Bundesliga,Bayern Munich vs Eintracht Frankfurt,2.6 - 1.2,3 - 2,BTTS,BTTS - Sí,63.5,HIT,0.133,0.018,0.021,Calibración base post-jornada Bundesliga
+INIT-FRA-01,2026-12-14 07:00 CST,fra.1,Ligue 1,Paris Saint-Germain vs Olympique Lyonnais,2.3 - 1.0,3 - 1,1X2,Paris Saint-Germain (1),68.9,HIT,0.097,0.019,0.002,Calibración base post-jornada Ligue 1
