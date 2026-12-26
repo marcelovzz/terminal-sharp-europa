@@ -1,97 +1,97 @@
 Liga_Code,Liga,Equipo,ESPN_ID,PJ,xG_For,xGA_Against,League_Avg_GF,Atk_Rating,Def_Rating,Home_Adv,Jerarquia
-eng.1,Premier League,Arsenal,359,16,1.748,0.876,1.416,1.2345,0.6186,1.15,9.3
-eng.1,Premier League,Manchester City,382,16,2.001,1.312,1.416,1.4131,0.9266,1.15,9.4
-eng.1,Premier League,Brighton & Hove Albion,331,16,2.001,0.687,1.416,1.4131,0.4852,1.13,8.1
-eng.1,Premier League,Liverpool,364,16,1.44,1.001,1.416,1.0169,0.7069,1.15,9.4
-eng.1,Premier League,Leeds United,357,16,1.379,0.749,1.416,0.9739,0.529,1.14,7.4
-eng.1,Premier League,Brentford,337,16,1.81,1.067,1.416,1.2782,0.7535,1.15,7.8
-eng.1,Premier League,Aston Villa,362,16,1.812,1.445,1.416,1.2797,1.0205,1.15,8.4
-eng.1,Premier League,Newcastle United,361,16,1.568,1.31,1.416,1.1073,0.9251,1.16,8.5
-eng.1,Premier League,Hull City,306,16,1.374,1.001,1.416,0.9703,0.7069,1.14,7.6
-eng.1,Premier League,Chelsea,363,16,1.884,1.812,1.416,1.3305,1.2797,1.14,8.9
-eng.1,Premier League,Bournemouth,349,16,1.371,1.375,1.416,0.9682,0.971,1.14,7.8
-eng.1,Premier League,Tottenham Hotspur,367,16,1.063,1.064,1.416,0.7507,0.7514,1.14,8.5
-eng.1,Premier League,Nottingham Forest,393,16,1.065,1.313,1.416,0.7521,0.9273,1.14,7.9
-eng.1,Premier League,Everton,368,16,1.125,1.439,1.416,0.7945,1.0162,1.14,7.4
-eng.1,Premier League,Coventry City,388,16,1.063,2.122,1.416,0.7507,1.4986,1.14,7.6
-eng.1,Premier League,Sunderland,366,16,0.876,1.564,1.416,0.6186,1.1045,1.14,7.0
-eng.1,Premier League,Fulham,370,16,0.936,1.44,1.416,0.661,1.0169,1.13,7.8
-eng.1,Premier League,Crystal Palace,384,16,1.377,2.376,1.416,0.9725,1.678,1.13,7.6
-eng.1,Premier League,Ipswich Town,373,16,1.124,2.188,1.416,0.7938,1.5452,1.13,6.9
-eng.1,Premier League,Manchester United,360,16,1.315,2.186,1.416,0.9287,1.5438,1.14,8.5
-eng.1,Premier League,West Ham United,371,16,1.38,1.62,1.416,0.9746,1.1441,1.13,7.7
-eng.1,Premier League,Wolverhampton Wanderers,380,16,1.34,1.78,1.416,0.9463,1.2571,1.13,7.3
-eng.1,Premier League,Burnley,379,16,1.12,1.68,1.416,0.791,1.1864,1.13,7.1
-eng.1,Premier League,Leicester City,375,16,1.16,1.84,1.416,0.8192,1.2994,1.13,7.1
-eng.1,Premier League,Southampton,376,16,1.04,1.95,1.416,0.7345,1.3771,1.12,6.9
-esp.1,LaLiga,Barcelona,83,18,3.25,0.998,1.523,2.1339,0.6553,1.17,9.4
-esp.1,LaLiga,Real Madrid,86,18,2.612,0.777,1.523,1.715,0.5102,1.18,9.5
-esp.1,LaLiga,Atlético Madrid,1068,18,2.168,1.222,1.523,1.4235,0.8024,1.19,9.0
-esp.1,LaLiga,Real Betis,244,17,1.709,1.468,1.523,1.1221,0.9639,1.17,8.1
-esp.1,LaLiga,Sevilla,243,17,1.884,1.351,1.523,1.237,0.8871,1.17,7.7
-esp.1,LaLiga,Athletic Club,93,17,1.645,1.059,1.523,1.0801,0.6953,1.19,8.5
-esp.1,LaLiga,Villarreal,102,17,1.709,1.235,1.523,1.1221,0.8109,1.16,8.3
-esp.1,LaLiga,Real Sociedad,89,18,1.553,2.054,1.523,1.0197,1.3487,1.16,8.2
+eng.1,Premier League,Arsenal,359,16,1.75,0.875,1.4,1.25,0.625,1.15,9.3
+eng.1,Premier League,Brighton & Hove Albion,331,17,2.11,0.65,1.4,1.5071,0.4643,1.13,8.1
+eng.1,Premier League,Manchester City,382,16,2.0,1.312,1.4,1.4286,0.9371,1.15,9.4
+eng.1,Premier League,Liverpool,364,16,1.438,1.0,1.4,1.0271,0.7143,1.15,9.4
+eng.1,Premier League,Aston Villa,362,17,1.823,1.359,1.4,1.3021,0.9707,1.15,8.4
+eng.1,Premier League,Leeds United,357,17,1.3,0.818,1.4,0.9286,0.5843,1.14,7.4
+eng.1,Premier League,Brentford,337,17,1.713,1.004,1.4,1.2236,0.7171,1.15,7.8
+eng.1,Premier League,Newcastle United,361,16,1.563,1.312,1.4,1.1164,0.9371,1.16,8.5
+eng.1,Premier League,Hull City,306,16,1.375,1.0,1.4,0.9821,0.7143,1.14,7.6
+eng.1,Premier League,Chelsea,363,16,1.876,1.812,1.4,1.34,1.2943,1.14,8.9
+eng.1,Premier League,Tottenham Hotspur,367,17,1.059,1.004,1.4,0.7564,0.7171,1.14,8.5
+eng.1,Premier League,Bournemouth,349,17,1.299,1.355,1.4,0.9279,0.9679,1.14,7.8
+eng.1,Premier League,Nottingham Forest,393,16,1.063,1.313,1.4,0.7593,0.9379,1.14,7.9
+eng.1,Premier League,Everton,368,17,1.063,1.468,1.4,0.7593,1.0486,1.14,7.4
+eng.1,Premier League,Sunderland,366,17,0.937,1.477,1.4,0.6693,1.055,1.14,7.0
+eng.1,Premier League,Coventry City,388,16,1.063,2.125,1.4,0.7593,1.5179,1.14,7.6
+eng.1,Premier League,Fulham,370,17,0.886,1.578,1.4,0.6329,1.1271,1.13,7.8
+eng.1,Premier League,Ipswich Town,373,17,1.063,2.068,1.4,0.7593,1.4771,1.13,6.9
+eng.1,Premier League,Crystal Palace,384,16,1.375,2.375,1.4,0.9821,1.6964,1.13,7.6
+eng.1,Premier League,Manchester United,360,16,1.313,2.187,1.4,0.9379,1.5621,1.14,8.5
+eng.1,Premier League,West Ham United,371,16,1.38,1.62,1.4,0.9857,1.1571,1.13,7.7
+eng.1,Premier League,Wolverhampton Wanderers,380,16,1.34,1.78,1.4,0.9571,1.2714,1.13,7.3
+eng.1,Premier League,Burnley,379,16,1.12,1.68,1.4,0.8,1.2,1.13,7.1
+eng.1,Premier League,Leicester City,375,16,1.16,1.84,1.4,0.8286,1.3143,1.13,7.1
+eng.1,Premier League,Southampton,376,16,1.04,1.95,1.4,0.7429,1.3929,1.12,6.9
+esp.1,LaLiga,Barcelona,83,18,3.25,1.0,1.523,2.1339,0.6566,1.17,9.4
+esp.1,LaLiga,Real Madrid,86,18,2.611,0.778,1.523,1.7144,0.5108,1.18,9.5
+esp.1,LaLiga,Atlético Madrid,1068,18,2.167,1.222,1.523,1.4228,0.8024,1.19,9.0
+esp.1,LaLiga,Real Betis,244,17,1.706,1.47,1.523,1.1202,0.9652,1.17,8.1
+esp.1,LaLiga,Sevilla,243,17,1.883,1.353,1.523,1.2364,0.8884,1.17,7.7
+esp.1,LaLiga,Athletic Club,93,17,1.647,1.059,1.523,1.0814,0.6953,1.19,8.5
+esp.1,LaLiga,Villarreal,102,17,1.706,1.235,1.523,1.1202,0.8109,1.16,8.3
+esp.1,LaLiga,Real Sociedad,89,18,1.555,2.055,1.523,1.021,1.3493,1.16,8.2
 esp.1,LaLiga,Alavés,96,17,1.588,1.412,1.523,1.0427,0.9271,1.16,7.2
-esp.1,LaLiga,Espanyol,88,17,1.12,0.999,1.523,0.7354,0.6559,1.16,7.1
-esp.1,LaLiga,Rayo Vallecano,101,17,1.237,1.884,1.523,0.8122,1.237,1.16,7.5
-esp.1,LaLiga,Racing Santander,87,17,1.468,2.354,1.523,0.9639,1.5456,1.17,7.6
+esp.1,LaLiga,Espanyol,88,17,1.118,1.0,1.523,0.7341,0.6566,1.16,7.1
+esp.1,LaLiga,Rayo Vallecano,101,17,1.235,1.883,1.523,0.8109,1.2364,1.16,7.5
+esp.1,LaLiga,Racing Santander,87,17,1.47,2.353,1.523,0.9652,1.545,1.17,7.6
 esp.1,LaLiga,Deportivo La Coruña,90,17,1.176,1.588,1.523,0.7722,1.0427,1.17,7.6
-esp.1,LaLiga,Osasuna,97,17,1.0,1.884,1.523,0.6566,1.237,1.18,7.6
-esp.1,LaLiga,Valencia,94,17,0.881,1.473,1.523,0.5785,0.9672,1.17,7.5
+esp.1,LaLiga,Osasuna,97,17,1.0,1.883,1.523,0.6566,1.2364,1.18,7.6
+esp.1,LaLiga,Valencia,94,17,0.882,1.471,1.523,0.5791,0.9659,1.17,7.5
 esp.1,LaLiga,Getafe,2922,17,0.55,1.529,1.523,0.3611,1.0039,1.16,7.3
-esp.1,LaLiga,Celta Vigo,85,17,0.822,1.235,1.523,0.5397,0.8109,1.16,7.6
-esp.1,LaLiga,Levante,1538,17,1.292,1.825,1.523,0.8483,1.1983,1.15,7.0
-esp.1,LaLiga,Elche,3751,17,0.999,1.647,1.523,0.6559,1.0814,1.15,7.0
-esp.1,LaLiga,Málaga,99,17,0.885,2.531,1.523,0.5811,1.6619,1.17,7.6
+esp.1,LaLiga,Celta Vigo,85,17,0.823,1.235,1.523,0.5404,0.8109,1.16,7.6
+esp.1,LaLiga,Levante,1538,17,1.294,1.824,1.523,0.8496,1.1976,1.15,7.0
+esp.1,LaLiga,Elche,3751,17,1.0,1.647,1.523,0.6566,1.0814,1.15,7.0
+esp.1,LaLiga,Málaga,99,17,0.883,2.53,1.523,0.5798,1.6612,1.17,7.6
 esp.1,LaLiga,Girona,9812,16,1.46,1.36,1.523,0.9586,0.893,1.16,7.9
 esp.1,LaLiga,Mallorca,84,16,1.14,1.08,1.523,0.7485,0.7091,1.17,7.6
 esp.1,LaLiga,Real Oviedo,92,16,0.98,1.46,1.523,0.6435,0.9586,1.16,7.0
 esp.1,LaLiga,Las Palmas,98,16,1.12,1.6,1.523,0.7354,1.0506,1.15,7.0
 esp.1,LaLiga,Leganés,17534,16,0.98,1.48,1.523,0.6435,0.9718,1.15,6.9
 esp.1,LaLiga,Real Valladolid,95,16,0.88,1.76,1.523,0.5778,1.1556,1.14,6.8
-ita.1,Serie A,Lazio,112,16,2.506,0.938,1.556,1.6105,0.6028,1.15,8.4
-ita.1,Serie A,Inter Milan,110,16,3.005,1.562,1.556,1.9312,1.0039,1.15,9.3
-ita.1,Serie A,AC Milan,103,16,1.999,1.0,1.556,1.2847,0.6427,1.15,8.8
-ita.1,Serie A,AS Roma,104,16,2.557,1.066,1.556,1.6433,0.6851,1.16,8.4
-ita.1,Serie A,Como,2572,16,1.625,0.874,1.556,1.0443,0.5617,1.14,7.4
-ita.1,Serie A,Juventus,111,16,1.693,1.058,1.556,1.088,0.6799,1.15,8.9
-ita.1,Serie A,Frosinone,4057,16,2.313,2.004,1.556,1.4865,1.2879,1.15,7.6
-ita.1,Serie A,Bologna,107,16,1.379,1.125,1.556,0.8862,0.723,1.15,8.1
-ita.1,Serie A,Atalanta,105,16,1.876,1.813,1.556,1.2057,1.1652,1.15,8.9
-ita.1,Serie A,Napoli,114,16,1.376,1.125,1.556,0.8843,0.723,1.16,9.0
-ita.1,Serie A,Torino,239,16,1.374,1.561,1.556,0.883,1.0032,1.14,7.6
-ita.1,Serie A,Monza,4007,16,1.626,1.938,1.556,1.045,1.2455,1.13,7.0
-ita.1,Serie A,Cagliari,2925,16,0.686,1.374,1.556,0.4409,0.883,1.15,7.2
-ita.1,Serie A,Genoa,3263,16,0.935,1.689,1.556,0.6009,1.0855,1.15,7.3
-ita.1,Serie A,Sassuolo,3997,16,1.381,2.125,1.556,0.8875,1.3657,1.13,7.2
-ita.1,Serie A,Lecce,113,16,0.937,2.066,1.556,0.6022,1.3278,1.14,7.0
-ita.1,Serie A,Fiorentina,109,16,1.312,2.128,1.556,0.8432,1.3676,1.15,8.3
-ita.1,Serie A,Udinese,118,16,1.126,2.062,1.556,0.7237,1.3252,1.14,7.5
-ita.1,Serie A,Venezia,17530,16,0.688,1.751,1.556,0.4422,1.1253,1.13,6.8
-ita.1,Serie A,Parma,115,16,0.75,1.879,1.556,0.482,1.2076,1.14,7.2
+ita.1,Serie A,Lazio,112,16,2.501,0.938,1.556,1.6073,0.6028,1.15,8.4
+ita.1,Serie A,Inter Milan,110,16,3.0,1.562,1.556,1.928,1.0039,1.15,9.3
+ita.1,Serie A,AC Milan,103,16,2.0,1.0,1.556,1.2853,0.6427,1.15,8.8
+ita.1,Serie A,AS Roma,104,16,2.562,1.063,1.556,1.6465,0.6832,1.16,8.4
+ita.1,Serie A,Como,2572,16,1.625,0.875,1.556,1.0443,0.5623,1.14,7.4
+ita.1,Serie A,Juventus,111,16,1.688,1.062,1.556,1.0848,0.6825,1.15,8.9
+ita.1,Serie A,Frosinone,4057,16,2.313,2.0,1.556,1.4865,1.2853,1.15,7.6
+ita.1,Serie A,Bologna,107,16,1.375,1.125,1.556,0.8837,0.723,1.15,8.1
+ita.1,Serie A,Atalanta,105,16,1.875,1.813,1.556,1.205,1.1652,1.15,8.9
+ita.1,Serie A,Napoli,114,16,1.375,1.125,1.556,0.8837,0.723,1.16,9.0
+ita.1,Serie A,Torino,239,16,1.375,1.562,1.556,0.8837,1.0039,1.14,7.6
+ita.1,Serie A,Monza,4007,16,1.625,1.938,1.556,1.0443,1.2455,1.13,7.0
+ita.1,Serie A,Cagliari,2925,16,0.687,1.375,1.556,0.4415,0.8837,1.15,7.2
+ita.1,Serie A,Genoa,3263,16,0.937,1.688,1.556,0.6022,1.0848,1.15,7.3
+ita.1,Serie A,Sassuolo,3997,16,1.376,2.125,1.556,0.8843,1.3657,1.13,7.2
+ita.1,Serie A,Lecce,113,16,0.937,2.063,1.556,0.6022,1.3258,1.14,7.0
+ita.1,Serie A,Fiorentina,109,16,1.312,2.125,1.556,0.8432,1.3657,1.15,8.3
+ita.1,Serie A,Udinese,118,16,1.125,2.062,1.556,0.723,1.3252,1.14,7.5
+ita.1,Serie A,Venezia,17530,16,0.688,1.75,1.556,0.4422,1.1247,1.13,6.8
+ita.1,Serie A,Parma,115,16,0.75,1.875,1.556,0.482,1.205,1.14,7.2
 ita.1,Serie A,Empoli,2574,16,1.04,1.34,1.556,0.6684,0.8612,1.13,7.1
 ita.1,Serie A,Hellas Verona,119,16,1.14,1.72,1.556,0.7326,1.1054,1.14,7.1
 ita.1,Serie A,Pisa,3956,16,1.06,1.56,1.556,0.6812,1.0026,1.14,6.9
 ita.1,Serie A,Cremonese,4050,16,1.04,1.6,1.556,0.6684,1.0283,1.13,6.9
-ger.1,Bundesliga,Bayer Leverkusen,131,14,2.573,1.428,1.75,1.4703,0.816,1.14,9.1
-ger.1,Bundesliga,SC Freiburg,126,14,2.141,1.072,1.75,1.2234,0.6126,1.14,8.0
-ger.1,Bundesliga,Borussia Dortmund,124,14,1.638,0.929,1.75,0.936,0.5309,1.16,8.8
-ger.1,Bundesliga,Bayern Munich,132,14,2.426,0.926,1.75,1.3863,0.5291,1.14,9.5
-ger.1,Bundesliga,RB Leipzig,11420,14,2.716,1.639,1.75,1.552,0.9366,1.14,8.7
-ger.1,Bundesliga,FC Augsburg,3841,14,2.43,1.93,1.75,1.3886,1.1029,1.13,7.4
-ger.1,Bundesliga,SV Elversberg,10388,14,1.923,2.0,1.75,1.0989,1.1429,1.13,7.6
-ger.1,Bundesliga,Eintracht Frankfurt,125,14,1.642,2.073,1.75,0.9383,1.1846,1.14,8.4
-ger.1,Bundesliga,TSG Hoffenheim,7911,14,1.786,1.787,1.75,1.0206,1.0211,1.12,7.5
-ger.1,Bundesliga,Werder Bremen,137,14,1.783,1.783,1.75,1.0189,1.0189,1.13,7.7
+ger.1,Bundesliga,Bayer Leverkusen,131,14,2.572,1.428,1.75,1.4697,0.816,1.14,9.1
+ger.1,Bundesliga,SC Freiburg,126,14,2.143,1.072,1.75,1.2246,0.6126,1.14,8.0
+ger.1,Bundesliga,Borussia Dortmund,124,14,1.642,0.929,1.75,0.9383,0.5309,1.16,8.8
+ger.1,Bundesliga,Bayern Munich,132,14,2.428,0.928,1.75,1.3874,0.5303,1.14,9.5
+ger.1,Bundesliga,RB Leipzig,11420,14,2.715,1.643,1.75,1.5514,0.9389,1.14,8.7
+ger.1,Bundesliga,FC Augsburg,3841,14,2.429,1.929,1.75,1.388,1.1023,1.13,7.4
+ger.1,Bundesliga,SV Elversberg,10388,14,1.928,2.0,1.75,1.1017,1.1429,1.13,7.6
+ger.1,Bundesliga,Eintracht Frankfurt,125,14,1.643,2.072,1.75,0.9389,1.184,1.14,8.4
+ger.1,Bundesliga,TSG Hoffenheim,7911,14,1.786,1.786,1.75,1.0206,1.0206,1.12,7.5
+ger.1,Bundesliga,Werder Bremen,137,14,1.786,1.786,1.75,1.0206,1.0206,1.13,7.7
 ger.1,Bundesliga,FC Köln,122,14,1.572,1.429,1.75,0.8983,0.8166,1.14,7.4
 ger.1,Bundesliga,FSV Mainz 05,2950,14,1.929,2.143,1.75,1.1023,1.2246,1.14,7.7
-ger.1,Bundesliga,VfB Stuttgart,134,14,1.572,1.784,1.75,0.8983,1.0194,1.14,8.3
-ger.1,Bundesliga,Hamburger SV,127,14,1.0,2.067,1.75,0.5714,1.1811,1.14,7.4
-ger.1,Bundesliga,SC Paderborn 07,3307,14,1.359,1.715,1.75,0.7766,0.98,1.13,7.6
+ger.1,Bundesliga,VfB Stuttgart,134,14,1.572,1.786,1.75,0.8983,1.0206,1.14,8.3
+ger.1,Bundesliga,Hamburger SV,127,14,1.0,2.071,1.75,0.5714,1.1834,1.14,7.4
+ger.1,Bundesliga,SC Paderborn 07,3307,14,1.357,1.714,1.75,0.7754,0.9794,1.13,7.6
 ger.1,Bundesliga,Schalke 04,133,14,0.786,1.572,1.75,0.4491,0.8983,1.13,7.6
 ger.1,Bundesliga,Union Berlin,598,14,0.857,2.643,1.75,0.4897,1.5103,1.15,7.5
-ger.1,Bundesliga,Borussia Mönchengladbach,268,14,1.357,2.575,1.75,0.7754,1.4714,1.14,7.8
+ger.1,Bundesliga,Borussia Mönchengladbach,268,14,1.357,2.572,1.75,0.7754,1.4697,1.14,7.8
 ger.1,Bundesliga,VfL Wolfsburg,138,15,1.62,1.54,1.75,0.9257,0.88,1.13,7.8
 ger.1,Bundesliga,FC St. Pauli,270,15,1.14,1.52,1.75,0.6514,0.8686,1.14,7.1
 ger.1,Bundesliga,FC Heidenheim,6418,15,1.24,1.74,1.75,0.7086,0.9943,1.13,7.1
