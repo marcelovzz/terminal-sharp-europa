@@ -1,29 +1,29 @@
 Liga_Code,Liga,Equipo,ESPN_ID,PJ,xG_For,xGA_Against,League_Avg_GF,Atk_Rating,Def_Rating,Home_Adv,Jerarquia
-eng.1,Premier League,Arsenal,359,17,1.653,0.881,1.397,1.1832,0.6306,1.15,9.3
-eng.1,Premier League,Manchester City,382,17,2.007,1.275,1.397,1.4366,0.9127,1.15,9.4
-eng.1,Premier League,Brighton & Hove Albion,331,17,2.183,0.633,1.397,1.5626,0.4531,1.13,8.1
-eng.1,Premier League,Liverpool,364,17,1.414,0.997,1.397,1.0122,0.7137,1.15,9.4
-eng.1,Premier League,Aston Villa,362,17,1.852,1.318,1.397,1.3257,0.9435,1.15,8.4
-eng.1,Premier League,Leeds United,357,17,1.249,0.846,1.397,0.8941,0.6056,1.14,7.4
-eng.1,Premier League,Brentford,337,17,1.629,0.975,1.397,1.1661,0.6979,1.15,7.8
-eng.1,Premier League,Chelsea,363,17,1.946,1.75,1.397,1.393,1.2527,1.14,8.9
-eng.1,Premier League,Hull City,306,17,1.349,1.001,1.397,0.9656,0.7165,1.14,7.6
-eng.1,Premier League,Newcastle United,361,17,1.505,1.357,1.397,1.0773,0.9714,1.16,8.5
-eng.1,Premier League,Tottenham Hotspur,367,17,1.053,0.974,1.397,0.7538,0.6972,1.14,8.5
-eng.1,Premier League,Bournemouth,349,17,1.261,1.348,1.397,0.9026,0.9649,1.14,7.8
-eng.1,Premier League,Nottingham Forest,393,17,0.961,1.359,1.397,0.6879,0.9728,1.14,7.9
-eng.1,Premier League,Everton,368,17,1.01,1.502,1.397,0.723,1.0752,1.14,7.4
-eng.1,Premier League,Sunderland,366,17,0.982,1.433,1.397,0.7029,1.0258,1.14,7.0
-eng.1,Premier League,Coventry City,388,17,1.039,2.181,1.397,0.7437,1.5612,1.14,7.6
-eng.1,Premier League,Manchester United,360,17,1.363,2.049,1.397,0.9757,1.4667,1.14,8.5
-eng.1,Premier League,Fulham,370,17,0.865,1.64,1.397,0.6192,1.1739,1.13,7.8
-eng.1,Premier League,Crystal Palace,384,17,1.36,2.265,1.397,0.9735,1.6213,1.13,7.6
-eng.1,Premier League,Ipswich Town,373,17,1.026,2.0,1.397,0.7344,1.4316,1.13,6.9
-eng.1,Premier League,West Ham United,371,16,1.38,1.62,1.397,0.9878,1.1596,1.13,7.7
-eng.1,Premier League,Wolverhampton Wanderers,380,16,1.34,1.78,1.397,0.9592,1.2742,1.13,7.3
-eng.1,Premier League,Burnley,379,16,1.12,1.68,1.397,0.8017,1.2026,1.13,7.1
-eng.1,Premier League,Leicester City,375,16,1.16,1.84,1.397,0.8304,1.3171,1.13,7.1
-eng.1,Premier League,Southampton,376,16,1.04,1.95,1.397,0.7445,1.3958,1.12,6.9
+eng.1,Premier League,Arsenal,359,18,1.718,0.888,1.414,1.215,0.628,1.15,9.3
+eng.1,Premier League,Manchester City,382,18,1.896,1.225,1.414,1.3409,0.8663,1.15,9.4
+eng.1,Premier League,Brighton & Hove Albion,331,18,2.063,0.664,1.414,1.459,0.4696,1.13,8.1
+eng.1,Premier League,Leeds United,357,19,1.56,0.793,1.414,1.1033,0.5608,1.14,7.4
+eng.1,Premier League,Liverpool,364,18,1.599,1.052,1.414,1.1308,0.744,1.15,9.4
+eng.1,Premier League,Brentford,337,18,1.769,0.998,1.414,1.2511,0.7058,1.15,7.8
+eng.1,Premier League,Chelsea,363,18,2.049,1.672,1.414,1.4491,1.1825,1.14,8.9
+eng.1,Premier League,Aston Villa,362,18,1.835,1.541,1.414,1.2977,1.0898,1.15,8.4
+eng.1,Premier League,Newcastle United,361,18,1.552,1.387,1.414,1.0976,0.9809,1.16,8.5
+eng.1,Premier League,Bournemouth,349,18,1.329,1.282,1.414,0.9399,0.9066,1.14,7.8
+eng.1,Premier League,Hull City,306,18,1.282,1.208,1.414,0.9066,0.8543,1.14,7.6
+eng.1,Premier League,Tottenham Hotspur,367,18,1.055,0.998,1.414,0.7461,0.7058,1.14,8.5
+eng.1,Premier League,Nottingham Forest,393,18,1.05,1.387,1.414,0.7426,0.9809,1.14,7.9
+eng.1,Premier League,Everton,368,19,1.0,1.475,1.414,0.7072,1.0431,1.14,7.4
+eng.1,Premier League,Manchester United,360,18,1.387,1.951,1.414,0.9809,1.3798,1.14,8.5
+eng.1,Premier League,Sunderland,366,18,0.895,1.496,1.414,0.633,1.058,1.14,7.0
+eng.1,Premier League,Coventry City,388,18,1.054,2.22,1.414,0.7454,1.57,1.14,7.6
+eng.1,Premier League,Fulham,370,18,0.887,1.613,1.414,0.6273,1.1407,1.13,7.8
+eng.1,Premier League,Crystal Palace,384,18,1.283,2.277,1.414,0.9074,1.6103,1.13,7.6
+eng.1,Premier League,Ipswich Town,373,18,1.002,2.156,1.414,0.7086,1.5248,1.13,6.9
+eng.1,Premier League,West Ham United,371,16,1.38,1.62,1.414,0.976,1.1457,1.13,7.7
+eng.1,Premier League,Wolverhampton Wanderers,380,16,1.34,1.78,1.414,0.9477,1.2588,1.13,7.3
+eng.1,Premier League,Burnley,379,16,1.12,1.68,1.414,0.7921,1.1881,1.13,7.1
+eng.1,Premier League,Leicester City,375,16,1.16,1.84,1.414,0.8204,1.3013,1.13,7.1
+eng.1,Premier League,Southampton,376,16,1.04,1.95,1.414,0.7355,1.3791,1.12,6.9
 esp.1,LaLiga,Barcelona,83,18,3.25,1.0,1.523,2.1339,0.6566,1.17,9.4
 esp.1,LaLiga,Real Madrid,86,18,2.611,0.778,1.523,1.7144,0.5108,1.18,9.5
 esp.1,LaLiga,Atlético Madrid,1068,18,2.167,1.222,1.523,1.4228,0.8024,1.19,9.0
